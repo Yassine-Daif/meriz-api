@@ -5,6 +5,7 @@ namespace App\Actions\Account;
 use App\Models\Assignment;
 use App\Models\Comment;
 use App\Models\Document;
+use App\Models\ExamEvent;
 use App\Models\Lesson;
 use App\Models\LessonMedium;
 use App\Models\TeachingResource;
@@ -60,7 +61,28 @@ class ExportAccountData
                     : $collection->groups()->visibleTo($user)->pluck('work_groups.id')->all(),
             ])->all(),
             'teaching_library' => $this->teachingLibrary($user),
+            'exam_events' => $this->examEvents($user),
         ];
+    }
+
+    /**
+     * Sa trace pendant les examens : ses propres gestes seulement, sans le
+     * nom de personne d'autre.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function examEvents(User $user): array
+    {
+        return ExamEvent::query()
+            ->where('user_id', $user->id)
+            ->orderBy('occurred_at')
+            ->get()
+            ->map(fn (ExamEvent $event) => [
+                'assignment_id' => $event->assignment_id,
+                'type' => $event->type,
+                'source' => $event->source,
+                'occurred_at' => $event->occurred_at->toIso8601String(),
+            ])->all();
     }
 
     /**

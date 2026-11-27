@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\Group;
 use App\Models\User;
 use App\Policies\Concerns\DecidesAccess;
+use App\Services\ExamSession;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Gate;
 class DocumentPolicy
 {
     use DecidesAccess;
+
+    public const EXAM_FROZEN_MESSAGE = 'Travail rendu pendant l\'examen : il reste figé jusqu\'à la fin de l\'épreuve.';
 
     public const DELETE_MESSAGE = 'Seul l\'auteur du document ou le créateur du groupe peut le supprimer.';
 
@@ -39,7 +42,12 @@ class DocumentPolicy
 
     public function update(User $user, Document $document): Response
     {
-        return $this->allowOrHide($this->reachable($user, $document));
+        if (! $this->reachable($user, $document)) {
+            return Response::denyAsNotFound();
+        }
+
+        // Rendu pendant l'examen : le travail ne bouge plus tant qu'il dure.
+        return $this->allowOrDeny(! app(ExamSession::class)->frozen($document), self::EXAM_FROZEN_MESSAGE);
     }
 
     /**

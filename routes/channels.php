@@ -5,6 +5,7 @@ use App\Http\Resources\CollaboratorResource;
 use App\Models\Assignment;
 use App\Models\Document;
 use App\Models\User;
+use App\Services\ExamSession;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
 
@@ -30,7 +31,9 @@ use Illuminate\Support\Facades\Gate;
 Broadcast::channel('documents.{documentId}', function (User $user, string $documentId) {
     $document = Document::find($documentId);
 
-    if (! $document || Gate::forUser($user)->denies('collaborate', $document)) {
+    // Pendant un examen, l'élève ne rejoint que son document d'épreuve.
+    if (! $document || app(ExamSession::class)->blocks($user, $document)
+        || Gate::forUser($user)->denies('collaborate', $document)) {
         // null : refus, sur un canal de présence comme sur un canal privé.
         return null;
     }

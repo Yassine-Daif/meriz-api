@@ -236,6 +236,43 @@ Lecture seule, et **transparent** : le drapeau `live_tracking` est visible des
 élèves, et chaque lecture laisse une trace que l'élève voit sur son travail. Le
 prof ne voit que le travail rattaché à ce devoir, jamais un document personnel.
 
+## Mode examen
+
+| | Route | Accès | Débit |
+|---|---|---|---|
+| POST | `/api/assignments/{assignment}/exam-mode` | prof du devoir, devoir publié | 60/min |
+| DELETE | `/api/assignments/{assignment}/exam-mode` | prof du devoir | 60/min |
+| GET | `/api/assignments/{assignment}/exam-events` | prof du devoir | 120/min |
+| POST | `/api/assignments/{assignment}/exam-events` | élève de la classe, examen en cours | 30/min, 600/h |
+| GET | `/api/me/exam` | jeton | |
+
+`POST /exam-mode` lance l'examen, ou change les outils rendus s'il tourne déjà.
+Le corps porte `settings`, quatre booléens fermés par défaut : `learn` (page
+Apprendre), `copy` (boutons copier), `export_image`, `export_model`. Le devoir
+renvoie `exam_mode`, `exam_mode_started_at` et, en vue détaillée,
+`exam_settings`. `/interface-settings` renvoie aussi `exam: {active, settings}`.
+
+Pendant l'examen, un élève de la classe n'atteint que l'épreuve. Toute autre
+route répond **423** avec `{message, exam: {assignment_id}}`. Restent ouverts :
+`GET /me`, `PATCH /me`, `GET /me/exam`, la déconnexion, et sur le devoir
+d'examen sa lecture, ses réglages d'interface, son image, `/start`, le rendu et
+`/exam-events`. Sur son propre document d'examen : lecture, enregistrement et
+lecture des commentaires. Après son rendu, le document est figé (403) et un
+second rendu est refusé, jusqu'à la fin de l'examen. Le prof n'est jamais
+restreint. Dépublier le devoir arrête l'examen.
+
+`GET /me/exam` renvoie `null` ou `{assignment_id, classroom_id, title,
+started_at, settings, document_id, submitted}`. L'application le lit pour se
+réduire : elle ne décide pas seule.
+
+La trace (`exam-events`) mêle deux sources. `server` : ce que le serveur a
+constaté, `exam_started`, `exam_updated`, `exam_stopped`, `work_opened`,
+`work_saved` (une ligne par minute au plus), `submitted`, `blocked` (une ligne
+par minute, avec la route refusée). `client` : ce que le navigateur signale,
+`focus_lost` et `focus_back`. Un signalement du navigateur est indicatif : il
+peut manquer ou être falsifié. `?after=` ne renvoie que les événements
+postérieurs, 500 au plus, du plus ancien au plus récent.
+
 ## Cours et médias
 
 | | Route | Accès | Débit |

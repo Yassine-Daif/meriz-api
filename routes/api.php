@@ -15,6 +15,7 @@ use App\Http\Controllers\CollectionMoveController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EducationVerificationController;
+use App\Http\Controllers\ExamModeController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupDocumentController;
 use App\Http\Controllers\GroupMembershipController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\TeacherRoleController;
 use App\Http\Controllers\TeachingResourceController;
 use App\Http\Controllers\TeachingResourceMediumController;
 use App\Http\Controllers\WorkspaceCollectionController;
+use App\Http\Middleware\RestrictDuringExam;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']))
@@ -63,7 +65,8 @@ Route::prefix('auth')->group(function () {
 
 // throttle:api est le plafond général. Chaque route sensible garde en plus sa
 // propre limite, bien plus basse.
-Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+// RestrictDuringExam : pendant un examen, l'élève n'atteint que l'épreuve.
+Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->group(function () {
     Route::get('/collections', [WorkspaceCollectionController::class, 'index']);
     Route::get('/teaching-resources', [TeachingResourceController::class, 'index']);
     Route::get('/teaching-resources/{teachingResource}/media/{asset}', [TeachingResourceMediumController::class, 'show']);
@@ -79,6 +82,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/collections/{workspaceCollection}/academic-year', [PrepareAcademicYearController::class, 'store'])->middleware('throttle:academic-year');
     Route::prefix('me')->group(function () {
         Route::get('/', [MeController::class, 'show']);
+        Route::get('/exam', [ExamModeController::class, 'mine']);
         Route::patch('/', [MeController::class, 'update'])->middleware('throttle:60,1');
         Route::post('/teacher-role', [TeacherRoleController::class, 'store'])->middleware('throttle:6,1');
         Route::get('/education', [EducationVerificationController::class, 'show']);
@@ -172,6 +176,16 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('/assignments/{assignment}/live-tracking', [LiveTrackingController::class, 'enable']);
         Route::delete('/assignments/{assignment}/live-tracking', [LiveTrackingController::class, 'disable']);
     });
+
+    // Mode examen : le prof le pose et lit la trace, l'élève signale.
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('/assignments/{assignment}/exam-mode', [ExamModeController::class, 'start']);
+        Route::delete('/assignments/{assignment}/exam-mode', [ExamModeController::class, 'stop']);
+    });
+    Route::get('/assignments/{assignment}/exam-events', [ExamModeController::class, 'events'])
+        ->middleware('throttle:120,1');
+    Route::post('/assignments/{assignment}/exam-events', [ExamModeController::class, 'report'])
+        ->middleware('throttle:exam-events');
 
     Route::middleware('throttle:20,1')->group(function () {
         Route::post('/assignments/{assignment}/image', [AssignmentImageController::class, 'store']);

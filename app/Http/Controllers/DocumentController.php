@@ -10,7 +10,10 @@ use App\Http\Requests\Documents\StoreDocumentRequest;
 use App\Http\Requests\Documents\UpdateDocumentRequest;
 use App\Http\Resources\DocumentResource;
 use App\Models\Document;
+use App\Models\ExamEvent;
+use App\Services\ExamSession;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -49,18 +52,28 @@ class DocumentController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Document $document): DocumentResource
+    public function show(Request $request, Document $document, ExamSession $exams): DocumentResource
     {
         Gate::authorize('view', $document);
+
+        if ($document->assignment !== null) {
+            $exams->recordWork($document->assignment, $request->user(), ExamEvent::WORK_OPENED, coalesceSeconds: 60);
+        }
 
         return new DocumentResource($document);
     }
 
-    public function update(UpdateDocumentRequest $request, Document $document, UpdateDocument $update): DocumentResource
+    public function update(UpdateDocumentRequest $request, Document $document, UpdateDocument $update, ExamSession $exams): DocumentResource
     {
         Gate::authorize('update', $document);
 
         $update->handle($document, $request->validated());
+
+        // Pendant un examen, l'enregistrement automatique tourne souvent :
+        // une ligne par minute suffit à dire que l'élève travaille.
+        if ($document->assignment !== null) {
+            $exams->recordWork($document->assignment, $request->user(), ExamEvent::WORK_SAVED, coalesceSeconds: 60);
+        }
 
         // Travail rattaché à un devoir : on annonce la mise à jour. C'est
         // WorkUpdated qui décide de partir ou non, selon le drapeau de suivi.

@@ -36,6 +36,7 @@ class Assignment extends Model
     protected $attributes = [
         'status' => 'draft',
         'live_tracking' => false,
+        'exam_mode' => false,
     ];
 
     protected static function booted(): void
@@ -62,6 +63,9 @@ class Assignment extends Model
             'live_tracking_enabled_at' => 'datetime',
             'image_size' => 'integer',
             'interface_settings' => 'array',
+            'exam_mode' => 'boolean',
+            'exam_mode_started_at' => 'datetime',
+            'exam_settings' => 'array',
         ];
     }
 
@@ -121,6 +125,40 @@ class Assignment extends Model
         return (bool) $this->live_tracking;
     }
 
+    /**
+     * Le prof a-t-il posé le mode examen sur ce devoir ? Seul un devoir
+     * publié peut l'être, ChangeAssignmentState le garantit.
+     */
+    public function examModeActive(): bool
+    {
+        return (bool) $this->exam_mode;
+    }
+
+    /**
+     * Outils rendus à l'élève pendant l'examen. Tout est fermé par défaut.
+     *
+     * @return array{learn: bool, copy: bool, export_image: bool, export_model: bool}
+     */
+    public function examSettings(): array
+    {
+        $settings = is_array($this->exam_settings) ? $this->exam_settings : [];
+
+        return [
+            'learn' => (bool) ($settings['learn'] ?? false),
+            'copy' => (bool) ($settings['copy'] ?? false),
+            'export_image' => (bool) ($settings['export_image'] ?? false),
+            'export_model' => (bool) ($settings['export_model'] ?? false),
+        ];
+    }
+
+    /**
+     * @return HasMany<ExamEvent, $this>
+     */
+    public function examEvents(): HasMany
+    {
+        return $this->hasMany(ExamEvent::class);
+    }
+
     public function solutionReleased(): bool
     {
         return $this->solution_released_at !== null;
@@ -162,6 +200,7 @@ class Assignment extends Model
             'assignments.due_at', 'assignments.status', 'assignments.published_at',
             'assignments.solution_released_at', 'assignments.image_path',
             'assignments.live_tracking', 'assignments.live_tracking_enabled_at',
+            'assignments.exam_mode', 'assignments.exam_mode_started_at',
             'assignments.created_at', 'assignments.updated_at',
         ])->selectRaw('assignments.base_content IS NOT NULL AS has_base_flag')
             ->selectRaw('assignments.solution_content IS NOT NULL AS has_solution_flag');

@@ -6,7 +6,9 @@ use App\Actions\Submissions\SubmitWork;
 use App\Http\Requests\Submissions\StoreSubmissionRequest;
 use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
+use App\Models\ExamEvent;
 use App\Models\Submission;
+use App\Services\ExamSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +23,7 @@ class SubmissionController extends Controller
     /**
      * Remet ou met à jour son propre rendu.
      */
-    public function store(StoreSubmissionRequest $request, Assignment $assignment, SubmitWork $submit): JsonResponse
+    public function store(StoreSubmissionRequest $request, Assignment $assignment, SubmitWork $submit, ExamSession $exams): JsonResponse
     {
         Gate::authorize('submit', [Submission::class, $assignment]);
 
@@ -30,6 +32,7 @@ class SubmissionController extends Controller
             $assignment,
             $request->validated('content'),
         );
+        $exams->recordWork($assignment, $request->user(), ExamEvent::SUBMITTED);
 
         return $this->detailed($submission)
             ->response()

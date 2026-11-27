@@ -79,6 +79,9 @@ class AppServiceProvider extends ServiceProvider
             'group-template-distribution' => [6, 6],
             'education-invitation' => [10, 10],
             'education-accept' => [6, 30],
+            // Sorties d'onglet signalées pendant un examen : un élève qui
+            // alterne vite ne doit pas noyer la trace.
+            'exam-events' => [30, 600],
         ] as $name => [$minute, $hour]) {
             RateLimiter::for($name, fn (Request $request) => [
                 Limit::perMinute($minute)->by($name.':minute:'.$request->user()?->id),

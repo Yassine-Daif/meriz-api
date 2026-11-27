@@ -76,6 +76,24 @@ réponse générique qui ne dit jamais si une adresse existe, et surtout
 compte volé se reprend. Un compte supprimé par son titulaire ne peut pas être
 repris de cette manière. Voir [api.md](api.md) et [email.md](email.md).
 
+**Le mode examen.** Le prof le pose sur un devoir publié. Ce que le serveur
+garantit :
+
+- pendant l'examen, un élève de la classe n'atteint que son épreuve. Le
+  middleware `RestrictDuringExam` refuse toute autre route en 423, avant même
+  de charger la ressource demandée. Le canal de co-édition d'un autre document
+  lui est aussi fermé ;
+- après son rendu, son travail est figé jusqu'à la fin de l'examen ;
+- la trace côté serveur (ouverture, enregistrements, rendu, refus) est écrite
+  par le serveur lui-même, l'élève ne peut ni l'effacer ni la modifier.
+
+Ce qu'il ne peut pas garantir : une application web ne verrouille pas le poste.
+L'élève garde les autres onglets, les autres logiciels, un téléphone. Les
+sorties d'onglet sont signalées par le navigateur (`source: client`) : elles
+peuvent manquer, ou être envoyées à la main. Elles servent d'indice au prof,
+jamais de preuve. Un élève absent de la séance est lui aussi restreint dans
+Meriz tant que l'examen tourne.
+
 ## Hors périmètre de cette revue
 
 Double authentification, journal d'audit des accès, chiffrement au repos des

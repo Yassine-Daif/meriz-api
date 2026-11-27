@@ -51,6 +51,10 @@ class AssignmentResource extends JsonResource
             // l'élève sait que le prof peut suivre son travail.
             'live_tracking' => $this->liveTrackingEnabled(),
             'live_tracking_enabled_at' => $this->live_tracking_enabled_at?->toIso8601String(),
+            // Visible de tous, comme le suivi : l'élève sait qu'il est en examen.
+            'exam_mode' => $this->examModeActive(),
+            'exam_mode_started_at' => $this->exam_mode_started_at?->toIso8601String(),
+            'exam_settings' => $this->when($this->detailed, fn () => $this->examSettings()),
             'interface_settings' => $this->when($this->detailed, fn () => $this->interface_settings),
             'instructions' => $this->when($this->detailed, fn () => $this->instructions),
             'base_content' => $this->when($this->detailed, fn () => $this->base_content),

@@ -13,7 +13,15 @@ class AssignmentInterfaceController extends Controller
     {
         Gate::authorize('view', $assignment);
 
-        return response()->json(['data' => ['interface_settings' => $assignment->interface_settings]])
+        return response()->json(['data' => [
+            'interface_settings' => $assignment->interface_settings,
+            // L'éditeur relit ceci toutes les 10 secondes : un examen lancé ou
+            // levé s'applique sans recharger la page.
+            'exam' => [
+                'active' => $assignment->examModeActive(),
+                'settings' => $assignment->examSettings(),
+            ],
+        ]])
             ->header('Cache-Control', 'no-store');
     }
 }

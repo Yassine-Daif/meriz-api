@@ -14,6 +14,8 @@ class SubmissionPolicy
 
     public const LOCKED_MESSAGE = 'Ce rendu est noté, il n\'est plus modifiable.';
 
+    public const EXAM_SUBMITTED_MESSAGE = 'Travail déjà rendu pendant l\'examen.';
+
     public const TEACHER_ONLY_MESSAGE = 'Réservé au prof du devoir.';
 
     public const STUDENT_ONLY_MESSAGE = 'Seul un élève de la classe peut rendre un travail.';
@@ -35,8 +37,13 @@ class SubmissionPolicy
 
         $existing = $assignment->submissions()->where('user_id', $user->id)->first();
 
-        return $existing?->isGraded()
-            ? Response::deny(self::LOCKED_MESSAGE)
+        if ($existing?->isGraded()) {
+            return Response::deny(self::LOCKED_MESSAGE);
+        }
+
+        // Pendant l'examen, le rendu est définitif jusqu'à la fin de l'épreuve.
+        return $existing !== null && $assignment->examModeActive()
+            ? Response::deny(self::EXAM_SUBMITTED_MESSAGE)
             : Response::allow();
     }
 

@@ -16,6 +16,10 @@ class AssignmentPolicy
 
     public const TRACKING_OFF_MESSAGE = 'Le suivi en direct n\'est pas activé pour ce devoir.';
 
+    public const EXAM_OFF_MESSAGE = 'Aucun examen n\'est en cours sur ce devoir.';
+
+    public const STUDENT_ONLY_MESSAGE = 'Seul un élève de la classe signale ses événements d\'examen.';
+
     public function create(User $user, Classroom $classroom): Response
     {
         return $this->reserve(
@@ -62,6 +66,23 @@ class AssignmentPolicy
         }
 
         return $this->denyOrHide($this->canView($user, $assignment), self::OWNER_ONLY_MESSAGE);
+    }
+
+    /**
+     * Signaler un événement de séance : un élève de la classe, pendant que
+     * l'examen tourne. Le prof ne signale rien, il lit la trace.
+     */
+    public function reportExamEvent(User $user, Assignment $assignment): Response
+    {
+        if ($assignment->classroom->isTaughtBy($user)) {
+            return Response::deny(self::STUDENT_ONLY_MESSAGE);
+        }
+
+        if (! $this->canView($user, $assignment)) {
+            return Response::denyAsNotFound();
+        }
+
+        return $this->allowOrDeny($assignment->examModeActive(), self::EXAM_OFF_MESSAGE);
     }
 
     public function copyBase(User $user, Assignment $assignment): Response

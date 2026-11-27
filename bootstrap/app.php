@@ -2,6 +2,7 @@
 
 use App\Exceptions\ApiErrorMessages;
 use App\Http\Middleware\RequestLanguage;
+use App\Http\Middleware\RestrictDuringExam;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -39,6 +41,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // renvoie vers sa page de connexion.
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('admin', 'admin/*') ? '/admin/login' : null,
+        );
+
+        // Le verrou d'examen passe après l'authentification et avant la
+        // liaison des modèles : une route fermée ne charge rien, et répond
+        // toujours 423, que la ressource existe ou non.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: RestrictDuringExam::class,
         );
 
         // Entêtes de sécurité sur toute réponse, erreurs comprises.
