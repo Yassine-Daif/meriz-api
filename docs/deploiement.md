@@ -28,8 +28,9 @@ d'emails dans [email.md](email.md), de websocket dans [websocket.md](websocket.m
       `https://tauri.localhost`), séparées par des virgules. Des origines
       complètes, avec le schéma. Sans ça, l'application ne peut pas appeler
       l'API depuis un navigateur ni depuis la webview.
-      Seule l'adresse de l'application a besoin d'y figurer : un site vitrine
-      qui ne fait que renvoyer vers elle n'appelle pas l'API.
+      Depuis la 2.0, le site vitrine appelle aussi l'API, pour son formulaire
+      de contact (`POST /api/contact`) : ajoutez `https://meriz.fr`, sinon le
+      formulaire du site échoue.
 - [ ] Vérifier que `supports_credentials` reste à `false` : l'authentification
       est par jeton, jamais par cookie.
 

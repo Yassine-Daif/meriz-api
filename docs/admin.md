@@ -77,6 +77,12 @@ maintenance (message, début, fin facultative) n'a pas d'autre origine que
 l'admin. L'application l'affiche en bandeau dans les 48 heures avant le début.
 Voir [deploiement.md](deploiement.md#mise-à-jour-sans-perte-de-travail).
 
+*Pilotage > Messages de contact* reçoit les messages du formulaire du site
+meriz.fr. Rien ne s'y crée et rien ne s'y modifie : on lit, on répond par
+email, on marque traité, on supprime. Le menu affiche le nombre de messages à
+traiter. Aucun email n'est envoyé à l'arrivée d'un message. Les messages de
+plus de 12 mois sont supprimés chaque nuit (`model:prune`).
+
 **Les contenus de travail ne s'affichent jamais**, même en lecture seule :
 un schéma, une copie rendue, une page de cours sont le travail de personnes
 réelles, souvent mineures. Le panneau en montre la taille, pas le contenu.

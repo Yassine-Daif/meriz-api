@@ -112,6 +112,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('join-ip:'.$request->ip()),
         ]);
 
+        // Formulaire de contact du site : quelques messages par heure et
+        // par adresse, assez pour une vraie personne, trop peu pour un robot.
+        RateLimiter::for('contact', fn (Request $request) => [
+            Limit::perHour(3)->by('contact:'.$request->ip()),
+            Limit::perDay(20)->by('contact-day:'.$request->ip()),
+        ]);
+
         RateLimiter::for('register', fn (Request $request) => [
             Limit::perMinute(5)->by('register:'.$request->ip()),
             Limit::perHour(20)->by('register-hour:'.$request->ip()),

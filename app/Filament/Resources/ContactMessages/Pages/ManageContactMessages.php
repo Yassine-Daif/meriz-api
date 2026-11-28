@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Filament\Resources\ContactMessages\Pages;
+
+use App\Filament\Resources\ContactMessages\ContactMessageResource;
+use Filament\Resources\Pages\ManageRecords;
+
+class ManageContactMessages extends ManageRecords
+{
+    protected static string $resource = ContactMessageResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        // Un message ne naît que par le formulaire du site.
+        return [];
+    }
+}

@@ -13,6 +13,7 @@ use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\ClassroomMembershipController;
 use App\Http\Controllers\CollectionMoveController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EducationVerificationController;
 use App\Http\Controllers\ExamModeController;
@@ -43,6 +44,10 @@ Route::get('/health', fn () => response()->json(['status' => 'ok']))
 // partager une adresse IP, d'où un plafond large.
 Route::get('/status', ServiceStatusController::class)
     ->middleware('throttle:300,1');
+
+// Formulaire de contact du site meriz.fr : sans compte, lu dans l'admin.
+Route::post('/contact', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:contact');
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
