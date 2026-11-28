@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiErrorMessages;
+use App\Http\Middleware\CheckClientVersion;
 use App\Http\Middleware\RequestLanguage;
 use App\Http\Middleware\RestrictDuringExam;
 use App\Http\Middleware\SecurityHeaders;
@@ -50,6 +51,14 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: RestrictDuringExam::class,
         );
+
+        // Une application trop ancienne ne doit plus écrire : voir
+        // CheckClientVersion et config/clients.php.
+        $middleware->api(append: [CheckClientVersion::class]);
+
+        // Pendant `php artisan down`, l'état du service reste lisible :
+        // l'application y lit qu'il s'agit d'une maintenance.
+        $middleware->preventRequestsDuringMaintenance(except: ['api/status']);
 
         // Entêtes de sécurité sur toute réponse, erreurs comprises.
         $middleware->append(SecurityHeaders::class);

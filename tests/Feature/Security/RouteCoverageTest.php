@@ -21,6 +21,7 @@ class RouteCoverageTest extends TestCase
      */
     private const PUBLIC_ROUTES = [
         'api/health' => 'Sonde de disponibilité : aucune donnée.',
+        'api/status' => 'État du service (version minimale, maintenance annoncée) : lu aussi pendant une maintenance, sans compte.',
         'api/auth/register' => "Création de compte : il n'y a pas encore de jeton.",
         'api/auth/login' => 'Obtention du jeton.',
         'api/auth/email/verify/{id}/{hash}' => "Lien ouvert depuis une boîte mail : c'est la signature qui authentifie.",

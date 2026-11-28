@@ -72,6 +72,11 @@ contenus produits par les utilisateurs.
 l'application, par l'API, avec ses règles. Le panneau observe, corrige et
 supprime.
 
+Une exception : *Pilotage > Maintenances programmées*. Une annonce de
+maintenance (message, début, fin facultative) n'a pas d'autre origine que
+l'admin. L'application l'affiche en bandeau dans les 48 heures avant le début.
+Voir [deploiement.md](deploiement.md#mise-à-jour-sans-perte-de-travail).
+
 **Les contenus de travail ne s'affichent jamais**, même en lecture seule :
 un schéma, une copie rendue, une page de cours sont le travail de personnes
 réelles, souvent mineures. Le panneau en montre la taille, pas le contenu.

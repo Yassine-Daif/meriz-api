@@ -26,6 +26,7 @@ use App\Http\Controllers\LiveTrackingController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\PrepareAcademicYearController;
+use App\Http\Controllers\ServiceStatusController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\SubmissionGradeController;
 use App\Http\Controllers\TeacherRoleController;
@@ -37,6 +38,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']))
     ->middleware('throttle:60,1');
+
+// État du service : version minimale et maintenance. Toute une classe peut
+// partager une adresse IP, d'où un plafond large.
+Route::get('/status', ServiceStatusController::class)
+    ->middleware('throttle:300,1');
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');

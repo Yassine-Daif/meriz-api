@@ -99,6 +99,32 @@ d'emails dans [email.md](email.md), de websocket dans [websocket.md](websocket.m
 - [ ] `php artisan about` relu une fois en ligne : debug coupé, caches en place,
       bon pilote de base.
 
+## Mise à jour sans perte de travail
+
+Chaque mise à jour passe par `deploy/deploy-api.sh`, lancé depuis le dossier
+de l'API sur le serveur. Le script pose `php artisan down`, récupère le code,
+installe, migre, refait les caches, recharge php-fpm, puis lève la
+maintenance. Si une étape échoue, la maintenance est levée quand même.
+
+Pendant la coupure, l'application affiche « Meriz est en maintenance » et
+garde les modifications sur l'appareil. Elles partent toutes seules au retour
+du serveur. `GET /api/status` reste ouvert pendant la coupure : c'est par lui
+que l'application sait qu'il s'agit d'une maintenance.
+
+- [ ] **Annoncer la maintenance** quelques heures avant, dans l'admin,
+      *Pilotage > Maintenances programmées*. L'application affiche un bandeau
+      avec un compte à rebours dans les 48 heures qui précèdent.
+- [ ] **Déployer l'API avant le web.** Une API à jour accepte l'ancienne
+      application, l'inverse n'est pas vrai.
+- [ ] **`MERIZ_LEGACY_CLIENTS_UNTIL`**, au déploiement de la 2.0 : le jour même
+      plus 14 jours (AAAA-MM-JJ), puis `php artisan config:cache`. Une
+      application d'avant la 2.0 n'envoie pas sa version. Jusqu'à cette date,
+      elle peut encore enregistrer, sauf sur un document qui porte des données
+      2.0 (héritage, CIF, statuts de relecture). Après, elle reçoit un 426 et
+      doit recharger.
+- [ ] **`MERIZ_MIN_CLIENT_VERSION`**, vide par défaut. À régler seulement
+      quand une version de l'application doit cesser d'écrire.
+
 ## Zone d'administration
 
 - [ ] **L'extension PHP `intl`** activée sur le serveur : Filament l'exige, et
