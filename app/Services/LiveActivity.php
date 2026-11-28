@@ -90,14 +90,20 @@ class LiveActivity
                     ...$config['options'],
                     'timeout' => 2,
                 ]);
-                $answer = $pusher->getChannels(['filter_by_prefix' => 'presence-documents.', 'info' => 'user_count']);
+                // Lecture en tableau : sans canal ouvert, Reverb répond
+                // "channels": [] et getChannels() de la lib Pusher plante.
+                $answer = $pusher->get('/channels', ['filter_by_prefix' => 'presence-documents.', 'info' => 'user_count'], true);
             } catch (Throwable) {
                 return ['count' => null];
             }
 
+            if (! is_array($answer)) {
+                return ['count' => null];
+            }
+
             $count = 0;
-            foreach ((array) ($answer->channels ?? []) as $channel) {
-                if ((int) ($channel->user_count ?? 0) >= 2) {
+            foreach ((array) ($answer['channels'] ?? []) as $channel) {
+                if (is_array($channel) && (int) ($channel['user_count'] ?? 0) >= 2) {
                     $count++;
                 }
             }
