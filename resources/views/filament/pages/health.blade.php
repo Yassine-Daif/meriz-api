@@ -32,7 +32,8 @@
                         <dt>7 derniers jours</dt><dd style="font-weight:600;font-variant-numeric:tabular-nums">{{ $week ?? '—' }}</dd>
                     </dl>
                 @endif
-                <p class="text-sm text-gray-600 dark:text-gray-300" style="margin-top:6px">D’après les journaux nginx de l’API. Le détail des codes est sur la page Fréquentation.</p>
+                @php($maintenance = $health->maintenanceAnswers(7))
+                <p class="text-sm text-gray-600 dark:text-gray-300" style="margin-top:6px">D’après les journaux nginx de l’API. Les 503 viennent du mode maintenance pendant un déploiement : comptés ici, mais sans alerte.@if($maintenance) Dont {{ $maintenance }} sur 7 jours.@endif Le détail des codes est sur la page Fréquentation.</p>
             </x-filament::section>
 
             <x-filament::section heading="Tâches en file">

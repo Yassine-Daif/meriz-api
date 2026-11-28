@@ -124,7 +124,9 @@ nommé.
   de fréquentation, qui tourne en root, recopie la dernière ligne de
   `/var/backups/meriz/journal.txt` : le processus PHP ne lit pas le dossier
   des sauvegardes. Alerte au-delà de 26 heures ou sans fichiers privés ;
-- les réponses 5xx de l'API, aujourd'hui et sur 7 jours, d'après GoAccess ;
+- les réponses 5xx de l'API, aujourd'hui et sur 7 jours, d'après GoAccess.
+  Les 503 sont comptées mais n'alertent pas : sur ce serveur, seul le mode
+  maintenance de Laravel en renvoie, pendant un déploiement ;
 - les tâches en attente et en échec (`jobs`, `failed_jobs`) ;
 - Reverb joignable ou non ;
 - l'âge du dernier relevé de fréquentation.

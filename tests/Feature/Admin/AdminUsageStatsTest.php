@@ -223,9 +223,12 @@ class AdminUsageStatsTest extends TestCase
 
         File::put($directory.'/api-1.json', json_encode(['statuses' => [
             ['label' => '500 - Internal Server Error', 'hits' => 2],
+            ['label' => '503 - Service Unavailable', 'hits' => 4],
             ['label' => '404 - Not Found', 'hits' => 9],
         ]]));
-        $this->assertSame(2, $health->serverErrors(1));
+        $this->assertSame(6, $health->serverErrors(1));
+        $this->assertSame(2, $health->serverErrors(1, withMaintenance: false));
+        $this->assertContains('2 erreur(s) serveur (5xx) aujourd’hui, hors maintenance.', $health->problems());
         $this->assertNull($health->serverErrors(7));
 
         File::put($directory.'/hours.json', json_encode(['grid' => [[1, 2]]]));

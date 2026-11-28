@@ -21,7 +21,24 @@ class TechnicalHealth
     ) {}
 
     /** Réponses 5xx de l'API sur 1 ou 7 jours, d'après GoAccess. null sans rapport. */
-    public function serverErrors(int $days): ?int
+    public function serverErrors(int $days, bool $withMaintenance = true): ?int
+    {
+        $total = $this->statusHits($days, '/^5\d\d/');
+
+        return $total === null || $withMaintenance ? $total : $total - (int) $this->maintenanceAnswers($days);
+    }
+
+    /**
+     * Réponses 503 de l'API. Sur ce serveur, seul le mode maintenance de
+     * Laravel en renvoie (nginx ne limite pas en 503) : ce sont les quelques
+     * secondes d'un déploiement, pas une panne.
+     */
+    public function maintenanceAnswers(int $days): ?int
+    {
+        return $this->statusHits($days, '/^503/');
+    }
+
+    private function statusHits(int $days, string $pattern): ?int
     {
         $report = $this->traffic->read('api', $days);
 
@@ -30,7 +47,7 @@ class TechnicalHealth
         }
 
         return (int) collect($report['statuses'] ?? [])
-            ->filter(fn ($row) => is_array($row) && preg_match('/^5\d\d/', (string) ($row['label'] ?? '')) === 1)
+            ->filter(fn ($row) => is_array($row) && preg_match($pattern, (string) ($row['label'] ?? '')) === 1)
             ->sum(fn (array $row) => (int) ($row['hits'] ?? 0));
     }
 
@@ -90,7 +107,8 @@ class TechnicalHealth
         $backup = $this->backup();
         $report = $this->trafficReportAt();
         $jobs = $this->jobs();
-        $errors = $this->serverErrors(1);
+        // Les 503 d'un déploiement restent visibles sur la page Santé, sans alerte.
+        $errors = $this->serverErrors(1, withMaintenance: false);
 
         if ($backup === null) {
             $problems[] = 'Aucune sauvegarde complète relevée.';
@@ -105,7 +123,7 @@ class TechnicalHealth
         }
 
         if ($errors !== null && $errors > 0) {
-            $problems[] = $errors.' erreur(s) serveur (5xx) aujourd’hui.';
+            $problems[] = $errors.' erreur(s) serveur (5xx) aujourd’hui, hors maintenance.';
         }
 
         if ($jobs['failed'] > 0) {
