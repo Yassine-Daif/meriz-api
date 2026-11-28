@@ -142,7 +142,9 @@ def main():
                         result = subprocess.run(command, input=filtered, text=True, capture_output=True)
                         if result.returncode:
                             raise RuntimeError('GoAccess a échoué pour '+source)
-                        report = json.loads(report_path.read_text())
+                        # Une requête malveillante peut laisser des octets non UTF-8 dans le
+                        # rapport : ils sont remplacés plutôt que d'arrêter tout le relevé.
+                        report = json.loads(report_path.read_text(encoding='utf8', errors='replace'))
                     else:
                         report = {}
                 general = report.get('general', {})
