@@ -2,6 +2,7 @@
 
 use App\Exceptions\ApiErrorMessages;
 use App\Http\Middleware\CheckClientVersion;
+use App\Http\Middleware\RecordActivity;
 use App\Http\Middleware\RequestLanguage;
 use App\Http\Middleware\RestrictDuringExam;
 use App\Http\Middleware\SecurityHeaders;
@@ -55,6 +56,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Une application trop ancienne ne doit plus écrire : voir
         // CheckClientVersion et config/clients.php.
         $middleware->api(append: [CheckClientVersion::class]);
+
+        // Jour d'activité et plateforme, pour les statistiques de l'admin.
+        $middleware->api(append: [RecordActivity::class]);
 
         // Pendant `php artisan down`, l'état du service reste lisible :
         // l'application y lit qu'il s'agit d'une maintenance.

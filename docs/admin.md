@@ -47,6 +47,41 @@ Les visites, les sources de trafic et le taux de clics ne sont **pas** ici :
 ça relève d'un outil d'analytics branché au déploiement, pas des données
 métier.
 
+En tête, le bloc **En ce moment**, relu toutes les 30 secondes :
+
+- les comptes actifs dans les 5 dernières minutes (jeton utilisé), par rôle
+  et par plateforme. « Ancienne version » : une application d'avant la 2.0,
+  qui n'envoie pas sa plateforme ;
+- les co-éditions ouvertes : documents où deux personnes ou plus sont
+  connectées, d'après Reverb. Un tiret si Reverb ne répond pas en 2 secondes ;
+- les examens en cours ;
+- les visiteurs de la dernière heure, site et application, estimés par le
+  script de fréquentation (couples adresse et navigateur distincts, robots
+  exclus, seul le total est écrit dans `traffic/live.json`). Un tiret si le
+  relevé manque ou date de plus de 15 minutes.
+
+## La page Croissance
+
+*Pilotage > Croissance*, réservée aux administrateurs. Des totaux, aucun
+compte nommé.
+
+- Inscriptions du jour, de 7 et de 30 jours, avec l'écart sur la période
+  précédente de même durée. Répartition par catégorie déclarée, part des
+  emails confirmés.
+- Inscriptions des 7 derniers jours face aux 7 d'avant, et du mois en cours
+  face au même mois de l'an dernier, en cumul.
+- Comptes actifs distincts dans la journée, sur 7 et sur 30 jours, pour les
+  90 derniers jours.
+
+D'où viennent les actifs : à chaque appel authentifié, `RecordActivity`
+note le jour (heure de Paris) et la plateforme dans `user_activity_days`, au
+plus une ligne par compte, jour et plateforme. Chaque nuit à 00:15,
+`php artisan meriz:daily-stats` range les totaux de la veille dans
+`daily_stats`, gardée sans limite, puis efface les jours d'activité de plus
+de 35 jours. Pour recalculer : `--day=AAAA-MM-JJ`, ou `--backfill=N` pour
+les N jours d'avant. Avant la mise en route de la mesure, les actifs restent
+vides, pas à zéro.
+
 ## Ce qui est modifiable, et ce qui ne l'est pas
 
 Dans la liste des comptes, les noms longs sont raccourcis à l'affichage. Leur

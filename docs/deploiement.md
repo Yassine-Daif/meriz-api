@@ -139,6 +139,12 @@ que l'application sait qu'il s'agit d'une maintenance.
       avec la table `sessions` migrée.
 - [ ] Facultatif, mais recommandé : restreindre `/admin` par IP au niveau du
       serveur web, en plus du contrôle applicatif.
+- [ ] **Statistiques quotidiennes** : lancées par le planificateur chaque nuit.
+      À la première mise en ligne, remplir l'historique des inscriptions :
+      `php artisan meriz:daily-stats --backfill=365`.
+- [ ] **Script de fréquentation** : après une modification de
+      `deploy/traffic-report.py`, le recopier sur le serveur :
+      `sudo install -m 755 deploy/traffic-report.py /usr/local/sbin/meriz-traffic-report`.
 
 ## Le serveur web
 

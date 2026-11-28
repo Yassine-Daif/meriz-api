@@ -57,6 +57,30 @@ def rows(report, key, nested=False):
     return sorted(combined.values(), key=lambda row: row['hits'], reverse=True)
 
 
+ROBOTS = re.compile(r'bot|crawl|spider|slurp|preview|monitor|curl|wget|python|headless', re.IGNORECASE)
+
+
+def live_visitors(records, now):
+    """Couples IP et navigateur distincts sur la dernière heure, robots exclus.
+    Seul le total sort d'ici : aucun IP n'est écrit."""
+    seen = set()
+    for stamp, line in records:
+        if stamp < now-dt.timedelta(hours=1):
+            continue
+        match = LOG.match(line)
+        if match and not ROBOTS.search(match.group(10)):
+            seen.add((match.group(1), match.group(10)))
+    return len(seen)
+
+
+def write_private(path, data):
+    temporary = path.with_suffix('.new')
+    temporary.write_text(json.dumps(data, ensure_ascii=False), encoding='utf8')
+    os.chown(temporary, 0, grp.getgrnam('www-data').gr_gid)
+    os.chmod(temporary, 0o640)
+    temporary.replace(path)
+
+
 def update_geo():
     target = Path('/var/lib/meriz-traffic/country.mmdb')
     if target.exists() and dt.datetime.now().timestamp()-target.stat().st_mtime < 25*86400:
@@ -87,6 +111,7 @@ def main():
         os.chown(output, 0, grp.getgrnam('www-data').gr_gid)
         os.chmod(output, 0o750)
         today = dt.datetime.now(TIMEZONE).date()
+        live = {}
         for source, name in SOURCES.items():
             records = []
             for path in Path('/var/log/nginx').glob(name+'*'):
@@ -139,13 +164,12 @@ def main():
                     'countries': rows(report, 'geolocation', True)[:15], 'referrers': rows(report, 'referring_sites')[:15],
                     'statuses': statuses[:20],
                 }
-                path = output/f'{source}-{days}.json'
-                temporary = path.with_suffix('.new')
-                temporary.write_text(json.dumps(final, ensure_ascii=False), encoding='utf8')
-                os.chown(temporary, 0, grp.getgrnam('www-data').gr_gid)
-                os.chmod(temporary, 0o640)
-                temporary.replace(path)
+                write_private(output/f'{source}-{days}.json', final)
                 print(source, days, 'jours :', final['summary']['requests'], 'requêtes')
+            if source in ('site', 'app'):
+                live[source] = live_visitors(records, dt.datetime.now(TIMEZONE))
+        live['generated_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
+        write_private(output/'live.json', live)
 
 
 if __name__ == '__main__':
