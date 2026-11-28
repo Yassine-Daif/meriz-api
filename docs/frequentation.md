@@ -31,6 +31,15 @@ Il écrit atomiquement dans `storage/app/private/traffic`, fichiers root:www-dat
 0640, dossier 0750. Le processus PHP peut les lire mais ne lit jamais les logs
 système. Aucune route publique n'expose ces JSON.
 
+Deux fichiers servent au tableau de bord et aux pages Usage et Santé :
+
+- `live.json` : visiteurs distincts de la dernière heure (site, application),
+  et la dernière sauvegarde complète lue dans `/var/backups/meriz/journal.txt`
+  (date, tailles de la base et des fichiers privés) ;
+- `hours.json` : une grille 7 × 24 des requêtes de l'API sur 30 jours, par
+  jour de semaine et heure de Paris, sans `/api/status`, `/api/health`,
+  `/broadcasting` ni robots. Seuls des nombres.
+
 Les paramètres d'URL et les identifiants sensibles sont retirés avant analyse.
 Les panneaux d'adresses IP et de référents complets sont désactivés. Seuls les
 agrégats utilisés par l'administration sont conservés dans les rapports.

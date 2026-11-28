@@ -114,6 +114,29 @@ class LiveActivity
      */
     public function visitors(): ?array
     {
+        $report = $this->liveReport();
+
+        if ($report === null || $report['generated_at']->lt(now()->subMinutes(self::VISITORS_STALE_MINUTES))) {
+            return null;
+        }
+
+        [$data, $generated] = [$report['data'], $report['generated_at']];
+
+        return [
+            'site' => max(0, (int) ($data['site'] ?? 0)),
+            'app' => max(0, (int) ($data['app'] ?? 0)),
+            'generated_at' => $generated,
+        ];
+    }
+
+    /**
+     * live.json tel qu'écrit par le script de fréquentation, quel que soit
+     * son âge. null s'il manque ou ne se lit pas.
+     *
+     * @return array{data: array<string, mixed>, generated_at: Carbon}|null
+     */
+    public function liveReport(): ?array
+    {
         $path = config('traffic.directory').'/live.json';
 
         if (! File::exists($path)) {
@@ -122,19 +145,15 @@ class LiveActivity
 
         try {
             $data = json_decode(File::get($path), true, 8, JSON_THROW_ON_ERROR);
-            $generated = Carbon::parse($data['generated_at'] ?? '');
+
+            // Sans date, un relevé passerait pour frais : Carbon::parse('') vaut maintenant.
+            if (! is_array($data) || ! is_string($data['generated_at'] ?? null) || $data['generated_at'] === '') {
+                return null;
+            }
+
+            return ['data' => $data, 'generated_at' => Carbon::parse($data['generated_at'])];
         } catch (Throwable) {
             return null;
         }
-
-        if (! is_array($data) || $generated->lt(now()->subMinutes(self::VISITORS_STALE_MINUTES))) {
-            return null;
-        }
-
-        return [
-            'site' => max(0, (int) ($data['site'] ?? 0)),
-            'app' => max(0, (int) ($data['app'] ?? 0)),
-            'generated_at' => $generated,
-        ];
     }
 }

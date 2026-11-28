@@ -73,6 +73,37 @@ def live_visitors(records, now):
     return len(seen)
 
 
+# Appels de service, pas d'usage : l'état de l'API, la santé, les websockets.
+QUIET = ('/api/status', '/api/health', '/broadcasting')
+
+
+def peak_hours(records):
+    """Requêtes de l'API par jour de semaine (lundi = 0) et heure de Paris.
+    Une grille 7 x 24 de nombres, rien d'autre."""
+    grid = [[0]*24 for _ in range(7)]
+    for stamp, line in records:
+        match = LOG.match(line)
+        if match and not match.group(5).startswith(QUIET) and not ROBOTS.search(match.group(10)):
+            grid[stamp.weekday()][stamp.hour] += 1
+    return grid
+
+
+BACKUP_LINE = re.compile(r'^(\S+) base (\d+) o, prive (\d+) o$')
+
+
+def last_backup(journal):
+    """Dernière sauvegarde complète d'après son journal, ou None."""
+    try:
+        lines = journal.read_text(encoding='utf8', errors='replace').splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        match = BACKUP_LINE.match(line.strip())
+        if match:
+            return {'at': match.group(1), 'base': int(match.group(2)), 'private': int(match.group(3))}
+    return None
+
+
 def write_private(path, data):
     temporary = path.with_suffix('.new')
     temporary.write_text(json.dumps(data, ensure_ascii=False), encoding='utf8')
@@ -170,6 +201,10 @@ def main():
                 print(source, days, 'jours :', final['summary']['requests'], 'requêtes')
             if source in ('site', 'app'):
                 live[source] = live_visitors(records, dt.datetime.now(TIMEZONE))
+            if source == 'api':
+                write_private(output/'hours.json', {'grid': peak_hours(records), 'days': 30,
+                                                    'generated_at': dt.datetime.now(dt.timezone.utc).isoformat()})
+        live['backup'] = last_backup(Path('/var/backups/meriz/journal.txt'))
         live['generated_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
         write_private(output/'live.json', live)
 

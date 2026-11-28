@@ -47,7 +47,10 @@ Les visites, les sources de trafic et le taux de clics ne sont **pas** ici :
 ça relève d'un outil d'analytics branché au déploiement, pas des données
 métier.
 
-En tête, le bloc **En ce moment**, relu toutes les 30 secondes :
+Tout en haut, un résumé de la **santé technique** : « tout va bien », ou la
+liste des points à voir, avec un lien vers la page Santé technique.
+
+Ensuite, le bloc **En ce moment**, relu toutes les 30 secondes :
 
 - les comptes actifs dans les 5 dernières minutes (jeton utilisé), par rôle
   et par plateforme. « Ancienne version » : une application d'avant la 2.0,
@@ -81,6 +84,50 @@ plus une ligne par compte, jour et plateforme. Chaque nuit à 00:15,
 de 35 jours. Pour recalculer : `--day=AAAA-MM-JJ`, ou `--backfill=N` pour
 les N jours d'avant. Avant la mise en route de la mesure, les actifs restent
 vides, pas à zéro.
+
+## La page Usage
+
+*Pilotage > Usage*, réservée aux administrateurs. Des totaux, aucun compte
+nommé.
+
+- **Retour des inscrits** : pour les 12 dernières semaines d'inscription,
+  part des comptes revenus 1, 4 et 8 semaines après. Calculé chaque nuit
+  dans `cohort_retention`, tant que `user_activity_days` couvre la semaine
+  visée. Une valeur mesurée n'est jamais effacée ensuite ; une semaine que
+  la mesure n'a pas couverte reste « pas encore mesurable ».
+- **Premiers pas** : comptes inscrits sur 30 et 90 jours, âgés d'au moins
+  7 jours, qui ont créé un document dans leurs 7 premiers jours.
+- **Parcours des profs** : comptes prof, avec une classe, avec un devoir
+  publié, avec un rendu reçu.
+- **Notions de la 2.0** : documents qui portent un héritage, un identifiant
+  relatif, une CIF, un dictionnaire relu. Relevé chaque nuit sur tous les
+  documents (`App\Support\ModelFeatures`), seulement pour la veille : un jour
+  rebâti plus tard garde son relevé. Plus les examens lancés sur 30 jours.
+- **Exercices ouverts** : compteur anonyme. L'application appelle
+  `POST /api/stats/exercise-opened` (`exercise`, `mode` start ou solution)
+  à l'ouverture d'un exercice de la banque. Liste blanche des 12
+  identifiants, 120 appels par heure et par adresse, un total par jour dans
+  `exercise_opens`. Si la banque change dans l'application, mettre à jour
+  `ExerciseOpenedRequest::EXERCISES`.
+- **Versions en circulation** : comptes connectés sur 30 jours, par version
+  et plateforme de leur jeton le plus récent.
+- **Heures d'affluence** : grille jour × heure des requêtes de l'API sur
+  30 jours, lue dans `traffic/hours.json` (voir `docs/frequentation.md`).
+- **Établissements** : comptes par domaine d'adresse scolaire et par
+  établissement rattaché, nommés à partir de 3 comptes.
+
+## La page Santé technique
+
+*Pilotage > Santé technique* (`/admin/sante`) :
+
+- la dernière sauvegarde complète, lue dans `traffic/live.json`. Le script
+  de fréquentation, qui tourne en root, recopie la dernière ligne de
+  `/var/backups/meriz/journal.txt` : le processus PHP ne lit pas le dossier
+  des sauvegardes. Alerte au-delà de 26 heures ou sans fichiers privés ;
+- les réponses 5xx de l'API, aujourd'hui et sur 7 jours, d'après GoAccess ;
+- les tâches en attente et en échec (`jobs`, `failed_jobs`) ;
+- Reverb joignable ou non ;
+- l'âge du dernier relevé de fréquentation.
 
 ## Ce qui est modifiable, et ce qui ne l'est pas
 

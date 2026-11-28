@@ -119,6 +119,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('contact-day:'.$request->ip()),
         ]);
 
+        // Compteur d'exercices : toute une classe partage souvent une adresse.
+        RateLimiter::for('exercise-opened', fn (Request $request) => Limit::perHour(120)->by('exercise-opened:'.$request->ip()));
+
         RateLimiter::for('register', fn (Request $request) => [
             Limit::perMinute(5)->by('register:'.$request->ip()),
             Limit::perHour(20)->by('register-hour:'.$request->ip()),

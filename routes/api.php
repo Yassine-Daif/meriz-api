@@ -17,6 +17,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EducationVerificationController;
 use App\Http\Controllers\ExamModeController;
+use App\Http\Controllers\ExerciseOpenedController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupDocumentController;
 use App\Http\Controllers\GroupMembershipController;
@@ -48,6 +49,10 @@ Route::get('/status', ServiceStatusController::class)
 // Formulaire de contact du site meriz.fr : sans compte, lu dans l'admin.
 Route::post('/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:contact');
+
+// Compteur anonyme des exercices ouverts, envoyé par l'application.
+Route::post('/stats/exercise-opened', ExerciseOpenedController::class)
+    ->middleware('throttle:exercise-opened');
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');

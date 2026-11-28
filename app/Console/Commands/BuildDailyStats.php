@@ -39,6 +39,8 @@ class BuildDailyStats extends Command
             $builder->build($last->subDays($i));
         }
 
+        // Les vagues avant la purge : elles lisent encore l'activité la plus ancienne.
+        $builder->refreshCohorts();
         $purged = $builder->purgeActivity();
         $this->info(($count + 1).' jour(s) calculé(s), '.$purged.' jour(s) d’activité purgé(s).');
 

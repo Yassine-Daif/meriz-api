@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location('traffic', Path(__file__).with_name('traffic-report.py'))
@@ -53,6 +54,33 @@ class TrafficPrivacyTest(unittest.TestCase):
             at('13:00:00', ip='192.0.2.1'),                    # plus d'une heure
         ]
         self.assertEqual(traffic.live_visitors(records, now), 2)
+
+    def test_peak_hours_count_api_calls_by_paris_weekday_and_hour(self):
+        def at(stamp, path='/api/me', agent='Mozilla/5.0'):
+            line = self.line(path).replace('20/Oct/2026:12:00:00', stamp)
+            return traffic.sanitized(line.replace('"Mozilla/5.0"', '"'+agent+'"'))
+
+        records = [
+            at('20/Oct/2026:12:00:00'), at('20/Oct/2026:12:30:00'),   # mardi, 14 h à Paris
+            at('19/Oct/2026:22:30:00'),                               # mardi, 0 h 30 à Paris
+            at('20/Oct/2026:12:00:00', path='/api/status'),           # appel de service
+            at('20/Oct/2026:12:00:00', path='/broadcasting/auth'),
+            at('20/Oct/2026:12:00:00', agent='Googlebot/2.1'),
+        ]
+        grid = traffic.peak_hours(records)
+        self.assertEqual(len(grid), 7)
+        self.assertEqual(grid[1][14], 2)
+        self.assertEqual(grid[1][0], 1)
+        self.assertEqual(sum(map(sum, grid)), 3)
+
+    def test_last_backup_reads_the_last_complete_line(self):
+        with tempfile.TemporaryDirectory() as folder:
+            journal = Path(folder)/'journal.txt'
+            self.assertIsNone(traffic.last_backup(journal))
+            journal.write_text('2026-11-08T13:54:18+00:00 base 32769 o, prive 7562 o\n'
+                               '2026-11-28T19:33:52+00:00 base 122663 o, prive 8324 o\nligne abimee\n', encoding='utf8')
+            self.assertEqual(traffic.last_backup(journal),
+                             {'at': '2026-11-28T19:33:52+00:00', 'base': 122663, 'private': 8324})
 
 
 if __name__ == '__main__':

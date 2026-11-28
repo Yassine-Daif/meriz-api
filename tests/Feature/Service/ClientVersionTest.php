@@ -80,6 +80,19 @@ class ClientVersionTest extends TestCase
         $this->postJson('/api/auth/logout')->assertSuccessful();
     }
 
+    public function test_the_site_contact_form_stays_open_after_the_transition(): void
+    {
+        config(['clients.legacy_until' => '2020-01-01']);
+
+        $this->postJson('/api/contact', [
+            'email' => 'visiteur@exemple.fr',
+            'topic' => 'question',
+            'message' => 'Une question envoyée depuis le site, sans version.',
+            'language' => 'fr',
+            'elapsed' => 5000,
+        ])->assertStatus(202);
+    }
+
     public function test_an_old_client_writes_during_the_transition(): void
     {
         config(['clients.legacy_until' => now()->addDays(14)->toDateString()]);

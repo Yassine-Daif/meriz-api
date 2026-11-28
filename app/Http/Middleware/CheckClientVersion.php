@@ -28,8 +28,12 @@ class CheckClientVersion
 
     private const WRITES = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
-    /** Toujours ouvertes : se connecter, se déconnecter, lire l'état. */
-    private const EXEMPT = ['api/auth/*', 'api/status', 'api/health'];
+    /**
+     * Toujours ouvertes : se connecter, se déconnecter, lire l'état, et ce
+     * qui vient du site ou ne touche à aucun document (contact, compteur
+     * d'exercices). Le site n'envoie pas de version.
+     */
+    private const EXEMPT = ['api/auth/*', 'api/status', 'api/health', 'api/contact', 'api/stats/*'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -141,7 +141,8 @@ que l'application sait qu'il s'agit d'une maintenance.
       serveur web, en plus du contrôle applicatif.
 - [ ] **Statistiques quotidiennes** : lancées par le planificateur chaque nuit.
       À la première mise en ligne, remplir l'historique des inscriptions :
-      `php artisan meriz:daily-stats --backfill=365`.
+      `php artisan meriz:daily-stats --backfill=365`. Après l'ajout de colonnes
+      à `daily_stats`, un `--backfill=60` remplit les examens et exercices.
 - [ ] **Script de fréquentation** : après une modification de
       `deploy/traffic-report.py`, le recopier sur le serveur :
       `sudo install -m 755 deploy/traffic-report.py /usr/local/sbin/meriz-traffic-report`.
