@@ -47,6 +47,15 @@ class CommentPolicy
         return $this->discussing($user, $comment->document);
     }
 
+    /**
+     * Déplacer une bulle : elle suit l'objet qu'un participant a bougé.
+     * Même règle que la résolution.
+     */
+    public function move(User $user, Comment $comment): Response
+    {
+        return $this->discussing($user, $comment->document);
+    }
+
     public function delete(User $user, Comment $comment): Response
     {
         $document = $comment->document;

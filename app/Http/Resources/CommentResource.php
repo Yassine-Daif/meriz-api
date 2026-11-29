@@ -33,6 +33,10 @@ class CommentResource extends JsonResource
             'position' => $this->hasPosition()
                 ? ['x' => $this->position_x, 'y' => $this->position_y]
                 : null,
+            // Objet auquel la bulle est accrochée. La position ci-dessus
+            // reste la dernière position absolue connue.
+            'anchor' => $this->anchor_id === null ? null
+                : ['id' => $this->anchor_id, 'dx' => $this->anchor_dx, 'dy' => $this->anchor_dy],
             'resolved' => $this->isResolved(),
             'resolved_at' => $this->resolved_at?->toIso8601String(),
             'resolver' => new PublicProfileResource($this->whenLoaded('resolver')),

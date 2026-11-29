@@ -237,6 +237,7 @@ Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->
         Route::post('/documents/{document}/comments', [CommentController::class, 'store']);
         Route::post('/comments/{comment}/resolution', [CommentController::class, 'resolve']);
         Route::delete('/comments/{comment}/resolution', [CommentController::class, 'reopen']);
+        Route::patch('/comments/{comment}/position', [CommentController::class, 'move']);
         Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
     });
 

@@ -20,7 +20,7 @@ class CreateComment
     public const QUOTA_MESSAGE = 'Nombre maximal de commentaires atteint pour ce travail.';
 
     /**
-     * @param  array{body: string, position_x?: float|null, position_y?: float|null, parent_id?: string|null, drawing?: array|null}  $data
+     * @param  array{body: string, position_x?: float|null, position_y?: float|null, parent_id?: string|null, drawing?: array|null, anchor_id?: string|null, anchor_dx?: float|null, anchor_dy?: float|null}  $data
      *
      * @throws ValidationException
      */
@@ -51,6 +51,9 @@ class CreateComment
                 'position_x' => $data['position_x'] ?? null,
                 'position_y' => $data['position_y'] ?? null,
                 'parent_id' => $data['parent_id'] ?? null,
+                'anchor_id' => $data['anchor_id'] ?? null,
+                'anchor_dx' => isset($data['anchor_id']) ? (float) $data['anchor_dx'] : null,
+                'anchor_dy' => isset($data['anchor_id']) ? (float) $data['anchor_dy'] : null,
                 'drawing' => isset($data['drawing']) ? array_map(
                     fn (array $point) => ['x' => (float) $point['x'], 'y' => (float) $point['y']],
                     $data['drawing'],

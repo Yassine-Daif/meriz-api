@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Comments\CreateComment;
+use App\Actions\Comments\MoveComment;
 use App\Actions\Comments\ResolveComment;
+use App\Http\Requests\Comments\MoveCommentRequest;
 use App\Http\Requests\Comments\StoreCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
@@ -59,6 +61,13 @@ class CommentController extends Controller
         Gate::authorize('resolve', $comment);
 
         return $this->resource($resolution->reopen($comment));
+    }
+
+    public function move(MoveCommentRequest $request, Comment $comment, MoveComment $move): CommentResource
+    {
+        Gate::authorize('move', $comment);
+
+        return $this->resource($move->handle($comment, $request->validated()));
     }
 
     public function destroy(Comment $comment): Response

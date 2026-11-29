@@ -30,6 +30,8 @@ class Comment extends Model
         return [
             'position_x' => 'float',
             'position_y' => 'float',
+            'anchor_dx' => 'float',
+            'anchor_dy' => 'float',
             'drawing' => 'array',
             'resolved_at' => 'datetime',
         ];
