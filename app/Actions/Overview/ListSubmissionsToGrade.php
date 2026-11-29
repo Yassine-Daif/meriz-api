@@ -3,6 +3,7 @@
 namespace App\Actions\Overview;
 
 use App\Enums\SubmissionStatus;
+use App\Enums\TeachingRight;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -31,7 +32,7 @@ class ListSubmissionsToGrade
             ->where('status', SubmissionStatus::Submitted)
             ->whereHas(
                 'assignment.classroom',
-                fn (Builder $classroom) => $classroom->where('teacher_id', $teacher->id),
+                fn (Builder $classroom) => $classroom->taughtBy($teacher, TeachingRight::Grade),
             )
             ->with([
                 'student',

@@ -107,6 +107,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
+     * Places de co-prof, invitations en attente comprises.
+     *
+     * @return HasMany<ClassroomTeacher, $this>
+     */
+    public function teachingSeats(): HasMany
+    {
+        return $this->hasMany(ClassroomTeacher::class);
+    }
+
+    /**
      * @return BelongsToMany<Classroom, $this>
      */
     public function classrooms(): BelongsToMany

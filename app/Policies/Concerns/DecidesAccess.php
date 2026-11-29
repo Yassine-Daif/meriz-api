@@ -2,6 +2,9 @@
 
 namespace App\Policies\Concerns;
 
+use App\Enums\TeachingRight;
+use App\Models\Classroom;
+use App\Models\User;
 use Closure;
 use Illuminate\Auth\Access\Response;
 
@@ -34,6 +37,28 @@ use Illuminate\Auth\Access\Response;
  */
 trait DecidesAccess
 {
+    public const RIGHT_MISSING_MESSAGE = 'Le prof responsable ne vous a pas donné ce droit dans cette classe.';
+
+    /**
+     * Un geste de prof soumis à un droit. Le responsable passe toujours, un
+     * co-prof seulement s'il a gardé le droit. Un co-prof sans le droit sait
+     * que la ressource existe : refus explicite.
+     *
+     * @param  Closure(): bool  $knowsItExists  Pour qui n'enseigne pas la classe.
+     */
+    protected function teacherRight(Classroom $classroom, User $user, TeachingRight $right, Closure $knowsItExists, string $message): Response
+    {
+        if ($classroom->teaches($user, $right)) {
+            return Response::allow();
+        }
+
+        if ($classroom->teaches($user)) {
+            return Response::deny(self::RIGHT_MISSING_MESSAGE);
+        }
+
+        return $this->denyOrHide($knowsItExists(), $message);
+    }
+
     /**
      * Visible ou invisible : il n'y a pas de milieu.
      */

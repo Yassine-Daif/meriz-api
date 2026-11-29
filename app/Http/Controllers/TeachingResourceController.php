@@ -53,7 +53,7 @@ class TeachingResourceController extends Controller
     {
         $class = $request->validated('source_kind') === 'assignment' ? Assignment::class : Lesson::class;
 
-        return $class::whereHas('classroom', fn ($query) => $query->where('teacher_id', $request->user()->id))
+        return $class::whereHas('classroom', fn ($query) => $query->taughtBy($request->user()))
             ->whereKey($request->validated('source_id'))->firstOrFail();
     }
 }

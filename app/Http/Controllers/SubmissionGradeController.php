@@ -14,7 +14,7 @@ class SubmissionGradeController extends Controller
     {
         Gate::authorize('grade', $submission);
 
-        $grading->grade($submission, $request->validated('grade'), $request->validated('feedback'));
+        $grading->grade($submission, $request->validated('grade'), $request->validated('feedback'), $request->user());
 
         return $this->resource($submission);
     }
@@ -33,7 +33,7 @@ class SubmissionGradeController extends Controller
 
     private function resource(Submission $submission): SubmissionResource
     {
-        $submission->loadMissing(['student', 'assignment']);
+        $submission->loadMissing(['student', 'assignment.classroom.teacher', 'grader']);
 
         return (new SubmissionResource($submission))->detailed();
     }

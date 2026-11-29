@@ -159,6 +159,15 @@ class ExportAccountData
                     'members_count' => $classroom->members_count,
                     'created_at' => $classroom->created_at?->toIso8601String(),
                 ])->all(),
+
+            // Co-prof : les classes où il enseigne, et ses droits.
+            'co_taught' => $user->teachingSeats()->whereNotNull('accepted_at')->with('classroom:id,name')->orderBy('accepted_at')->get()
+                ->map(fn ($seat) => [
+                    'id' => $seat->classroom->id,
+                    'name' => $seat->classroom->name,
+                    'rights' => $seat->rights(),
+                    'accepted_at' => $seat->accepted_at?->toIso8601String(),
+                ])->all(),
         ];
     }
 

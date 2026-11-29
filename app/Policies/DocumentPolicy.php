@@ -123,11 +123,11 @@ class DocumentPolicy
             return true;
         }
 
-        // 2. Le prof du devoir lié : AssignmentPolicy::manage dit déjà
-        //    « le prof de cette classe ».
+        // 2. Un prof du devoir lié, responsable ou co-prof :
+        //    AssignmentPolicy::viewAsTeacher.
         $assignment = $document->assignment;
 
-        if ($assignment !== null && Gate::forUser($user)->allows('manage', $assignment)) {
+        if ($assignment !== null && Gate::forUser($user)->allows('viewAsTeacher', $assignment)) {
             return true;
         }
 

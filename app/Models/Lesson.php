@@ -78,7 +78,7 @@ class Lesson extends Model
     public function scopeVisibleTo(Builder $query, User $user): void
     {
         $query->where(function (Builder $query) use ($user) {
-            $query->whereHas('classroom', fn (Builder $c) => $c->where('teacher_id', $user->id))
+            $query->whereHas('classroom', fn (Builder $c) => $c->taughtBy($user))
                 ->orWhere(function (Builder $query) use ($user) {
                     $query->where('status', LessonStatus::Published)
                         ->whereHas('classroom.members', fn (Builder $m) => $m->whereKey($user->id));

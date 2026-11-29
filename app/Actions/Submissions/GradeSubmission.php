@@ -4,18 +4,20 @@ namespace App\Actions\Submissions;
 
 use App\Enums\SubmissionStatus;
 use App\Models\Submission;
+use App\Models\User;
 
 /**
  * Note un rendu, ou retire la note. Ces champs ne s'écrivent qu'ici.
  */
 class GradeSubmission
 {
-    public function grade(Submission $submission, string $grade, ?string $feedback): Submission
+    public function grade(Submission $submission, string $grade, ?string $feedback, ?User $grader = null): Submission
     {
         $submission->forceFill([
             'grade' => $grade,
             'feedback' => $feedback,
             'graded_at' => now(),
+            'graded_by' => $grader?->id,
             'status' => SubmissionStatus::Graded,
         ])->save();
 
@@ -31,6 +33,7 @@ class GradeSubmission
             'grade' => null,
             'feedback' => null,
             'graded_at' => null,
+            'graded_by' => null,
             'status' => SubmissionStatus::Submitted,
         ])->save();
 

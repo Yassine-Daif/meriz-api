@@ -10,7 +10,7 @@ class IndexExamEventsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        Gate::authorize('manage', $this->route('assignment'));
+        Gate::authorize('viewAsTeacher', $this->route('assignment'));
 
         return true;
     }

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\TeachingRight;
 use App\Models\Assignment;
 use App\Models\Submission;
 use App\Models\User;
@@ -69,10 +70,6 @@ class SubmissionPolicy
 
     public function grade(User $user, Submission $submission): Response
     {
-        return $this->reserve(
-            $submission->assignment->classroom->isTaughtBy($user),
-            fn () => $submission->user_id === $user->id,
-            self::TEACHER_ONLY_MESSAGE,
-        );
+        return $this->teacherRight($submission->assignment->classroom, $user, TeachingRight::Grade, fn () => $submission->user_id === $user->id, self::TEACHER_ONLY_MESSAGE);
     }
 }

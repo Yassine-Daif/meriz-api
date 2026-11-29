@@ -40,9 +40,26 @@ class SubmissionResource extends JsonResource
             'grade' => $this->grade,
             'feedback' => $this->feedback,
             'graded_at' => $this->graded_at?->toIso8601String(),
+            // Qui a noté. Une note d'avant les co-profs revient au prof
+            // responsable de la classe.
+            'graded_by' => $this->when($this->relationLoaded('grader'), fn () => $this->graderProfile($request)),
             'content' => $this->when($this->detailed, fn () => $this->content),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function graderProfile(Request $request): ?array
+    {
+        if (! $this->isGraded()) {
+            return null;
+        }
+
+        $grader = $this->grader ?? $this->assignment?->classroom?->teacher;
+
+        return $grader === null ? null : (new PublicProfileResource($grader))->toArray($request);
     }
 }

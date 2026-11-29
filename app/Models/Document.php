@@ -116,7 +116,7 @@ class Document extends Model
                 )
                 ->orWhereHas(
                     'assignment.classroom',
-                    fn (Builder $classroom) => $classroom->where('teacher_id', $user->id),
+                    fn (Builder $classroom) => $classroom->taughtBy($user),
                 );
         });
     }

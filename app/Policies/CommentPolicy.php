@@ -71,7 +71,7 @@ class CommentPolicy
 
         $assignment = $document->assignment;
 
-        if ($assignment !== null && Gate::forUser($user)->allows('manage', $assignment)) {
+        if ($assignment !== null && Gate::forUser($user)->allows('moderate', $assignment)) {
             return Response::allow();
         }
 

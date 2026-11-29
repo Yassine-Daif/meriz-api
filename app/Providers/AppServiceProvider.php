@@ -79,6 +79,9 @@ class AppServiceProvider extends ServiceProvider
             'group-template-distribution' => [6, 6],
             'education-invitation' => [10, 10],
             'education-accept' => [6, 30],
+            // Inviter un co-prof dit si une adresse a un compte prof : peu
+            // d'essais, pour qu'on ne s'en serve pas comme annuaire.
+            'co-teacher-invitation' => [10, 30],
             // Sorties d'onglet signalées pendant un examen : un élève qui
             // alterne vite ne doit pas noyer la trace.
             'exam-events' => [30, 600],

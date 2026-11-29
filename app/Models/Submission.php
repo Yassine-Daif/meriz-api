@@ -51,6 +51,17 @@ class Submission extends Model
     }
 
     /**
+     * Prof qui a noté, responsable ou co-prof. Vide pour une note d'avant
+     * les co-profs.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function grader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'graded_by');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function student(): BelongsTo
@@ -70,7 +81,7 @@ class Submission extends Model
             $query->where('user_id', $user->id)
                 ->orWhereHas(
                     'assignment.classroom',
-                    fn (Builder $classroom) => $classroom->where('teacher_id', $user->id),
+                    fn (Builder $classroom) => $classroom->taughtBy($user),
                 );
         });
     }

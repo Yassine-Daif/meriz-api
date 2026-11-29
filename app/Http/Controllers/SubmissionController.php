@@ -79,7 +79,7 @@ class SubmissionController extends Controller
 
     private function detailed(Submission $submission): SubmissionResource
     {
-        $submission->loadMissing(['student', 'assignment']);
+        $submission->loadMissing(['student', 'assignment.classroom.teacher', 'grader']);
 
         return (new SubmissionResource($submission))->detailed();
     }

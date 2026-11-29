@@ -4,6 +4,7 @@ namespace App\Actions\Account;
 
 use App\Enums\UserRole;
 use App\Models\Classroom;
+use App\Models\ClassroomTeacher;
 use App\Models\Document;
 use App\Models\Group;
 use App\Models\TeachingResource;
@@ -24,7 +25,8 @@ use Illuminate\Support\Str;
  *
  * Tout le reste part pour de vrai : documents personnels, inscriptions,
  * classes et groupes dont la personne est responsable, et les fichiers qui
- * vont avec, effacés par les crochets déjà posés sur ces modèles.
+ * vont avec, effacés par les crochets déjà posés sur ces modèles. Une
+ * classe qui a un co-prof ne part pas : elle passe au plus ancien.
  */
 class DeleteAccount
 {
@@ -33,6 +35,7 @@ class DeleteAccount
         DB::transaction(function () use ($user) {
             // 1. Elle sort des classes et des groupes des autres.
             $user->classrooms()->detach();
+            ClassroomTeacher::where('user_id', $user->id)->delete();
             $user->groups()->detach();
             WorkspaceCollection::where('user_id', $user->id)->get()->each->delete();
             TeachingResource::where('user_id', $user->id)->get()->each->delete();
@@ -43,11 +46,21 @@ class DeleteAccount
             //    membres et leurs documents partagés (cascade en base).
             $user->createdGroups()->each(fn (Group $group) => $group->delete());
 
-            // 3. Ses classes aussi : le crochet de Classroom efface les
-            //    dossiers de médias, la base emporte devoirs, cours,
-            //    médias et rendus. Le travail des élèves survit, car
-            //    documents.assignment_id est en nullOnDelete.
-            $user->taughtClassrooms()->each(fn (Classroom $classroom) => $classroom->delete());
+            // 3. Ses classes aussi. Avec un co-prof, la classe passe au
+            //    plus ancien, avec tous les droits. Sinon, le crochet de
+            //    Classroom efface les dossiers de médias, la base emporte
+            //    devoirs, cours, médias et rendus. Le travail des élèves
+            //    survit, car documents.assignment_id est en nullOnDelete.
+            $user->taughtClassrooms()->each(function (Classroom $classroom) {
+                $heir = $classroom->coTeachers()->first();
+                if ($heir === null) {
+                    $classroom->delete();
+
+                    return;
+                }
+                $classroom->forceFill(['teacher_id' => $heir->user_id])->save();
+                $heir->delete();
+            });
 
             // 4. Ses documents personnels, et leurs commentaires en
             //    cascade. Un document de groupe reste à l'espace commun.

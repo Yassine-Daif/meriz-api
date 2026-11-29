@@ -89,7 +89,7 @@ class Comment extends Model
                     // Le devoir dont il est le prof.
                     ->orWhereHas(
                         'assignment.classroom',
-                        fn (Builder $classroom) => $classroom->where('teacher_id', $user->id),
+                        fn (Builder $classroom) => $classroom->taughtBy($user),
                     )
                     // Un document partagé d'un de ses groupes.
                     ->orWhereHas(

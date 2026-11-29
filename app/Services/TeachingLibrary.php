@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Actions\Assignments\CreateAssignment;
 use App\Actions\Lessons\CreateLesson;
+use App\Enums\TeachingRight;
 use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\Lesson;
@@ -23,7 +24,9 @@ class TeachingLibrary
 
     public function capture(User $teacher, Assignment|Lesson $source, ?TeachingResource $existing = null): TeachingResource
     {
-        abort_unless($source->classroom->teacher_id === $teacher->id, 404);
+        // Copier dans sa bibliothèque ne touche pas la classe : la lecture
+        // suffit, co-prof compris.
+        abort_unless($source->classroom->isTaughtBy($teacher), 404);
         abort_if($existing && $existing->user_id !== $teacher->id, 404);
         $kind = $source instanceof Assignment ? 'assignment' : 'lesson';
         if ($source instanceof Lesson) {
@@ -112,8 +115,9 @@ class TeachingLibrary
             $result = DB::transaction(function () use ($resource, $classroomIds, $updateExisting, $publish, $applySettings, $dueAt, &$written, &$obsolete) {
                 $resource = TeachingResource::whereKey($resource->id)->lockForUpdate()->firstOrFail();
                 $result = [];
+                $owner = User::findOrFail($resource->user_id);
                 foreach (array_unique($classroomIds) as $id) {
-                    $classroom = Classroom::where('teacher_id', $resource->user_id)->whereKey($id)->firstOrFail();
+                    $classroom = Classroom::taughtBy($owner, TeachingRight::Library)->whereKey($id)->firstOrFail();
                     $publication = DB::table('teaching_publications')->where('resource_id', $resource->id)->where('classroom_id', $id)->first();
                     $target = $publication ? ($resource->kind === 'assignment' ? Assignment::find($publication->assignment_id) : Lesson::find($publication->lesson_id)) : null;
                     if ($target && (! $updateExisting || $publication->version === $resource->version)) {

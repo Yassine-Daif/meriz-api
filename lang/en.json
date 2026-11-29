@@ -91,5 +91,19 @@
     "Utilisez une adresse scolaire ou universitaire confirmée pour activer le mode prof.": "Use a confirmed school or university email address to activate teacher mode.",
     "Activez votre espace professeur Meriz": "Activate your Meriz teacher workspace",
     "Confirmez votre adresse d’établissement pour activer automatiquement votre espace professeur.": "Confirm your school or university email address to activate your teacher workspace automatically.",
-    "Activer mon espace professeur": "Activate my teacher workspace"
+    "Activer mon espace professeur": "Activate my teacher workspace",
+    "Le prof responsable ne vous a pas donné ce droit dans cette classe.": "The lead teacher has not given you this right in this class.",
+    "Un co-prof quitte l’équipe enseignante, pas la classe.": "A co-teacher leaves the teaching team, not the class.",
+    "Aucun compte prof à cette adresse. Demandez à votre collègue de créer son compte prof sur Meriz.": "No teacher account uses this address. Ask your colleague to create a teacher account on Meriz.",
+    "Vous êtes déjà le prof responsable de cette classe.": "You are already the lead teacher of this class.",
+    "Cette personne est élève de la classe. Retirez-la des élèves avant de l’inviter comme co-prof.": "This person is a student in the class. Remove them from the students before inviting them as a co-teacher.",
+    "Cette personne fait déjà partie de l’équipe, ou son invitation est en attente.": "This person is already on the team, or their invitation is pending.",
+    "L’équipe de cette classe est complète, invitations en attente comprises. Retirez un co-prof ou annulez une invitation.": "This class team is full, pending invitations included. Remove a co-teacher or cancel an invitation.",
+    "Seul le prof responsable retire un co-prof. Un co-prof peut quitter l’équipe de lui-même.": "Only the lead teacher can remove a co-teacher. A co-teacher can leave the team on their own.",
+    "Vous êtes élève de cette classe. Quittez-la avant d’y entrer comme co-prof.": "You are a student in this class. Leave it before joining as a co-teacher.",
+    "Seul un compte prof peut devenir co-prof.": "Only a teacher account can become a co-teacher.",
+    "Meriz : invitation comme co-prof": "Meriz: co-teacher invitation",
+    ":inviter vous invite comme co-prof dans la classe « :classroom ».": ":inviter invites you to co-teach the class “:classroom”.",
+    "Ouvrez Meriz, puis « Mes classes », pour accepter ou refuser.": "Open Meriz, then “My classes”, to accept or decline.",
+    "Si vous n’attendiez pas cette invitation, refusez-la ou ignorez ce message.": "If you were not expecting this invitation, decline it or ignore this message."
 }

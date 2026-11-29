@@ -26,13 +26,13 @@ class ClassroomController extends Controller
         $user = $request->user();
 
         $classrooms = match ($request->validated('role')) {
-            'teacher' => $user->taughtClassrooms(),
+            'teacher' => Classroom::taughtBy($user),
             'student' => $user->classrooms(),
             default => Classroom::visibleTo($user),
         };
 
         return ClassroomResource::collection(
-            $classrooms->with('teacher')->withCount('members')->orderBy('name')->orderBy('classrooms.id')->get()
+            $classrooms->with(['teacher', 'coTeachers.user'])->withCount('members')->orderBy('name')->orderBy('classrooms.id')->get()
         );
     }
 
@@ -63,7 +63,7 @@ class ClassroomController extends Controller
 
     public function regenerateCode(Classroom $classroom, RegenerateJoinCode $regenerate): ClassroomResource
     {
-        Gate::authorize('manage', $classroom);
+        Gate::authorize('manageStudents', $classroom);
 
         return $this->resource($regenerate->handle($classroom));
     }
@@ -79,11 +79,6 @@ class ClassroomController extends Controller
 
     private function resource(Classroom $classroom): ClassroomResource
     {
-        $classroom->load([
-            'teacher',
-            'members' => fn ($query) => $query->orderBy('name')->orderBy('first_name'),
-        ])->loadCount('members');
-
-        return new ClassroomResource($classroom);
+        return ClassroomResource::detailed($classroom, request()->user());
     }
 }

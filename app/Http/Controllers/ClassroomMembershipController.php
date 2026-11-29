@@ -19,6 +19,7 @@ class ClassroomMembershipController extends Controller
 
         $classroom->load([
             'teacher',
+            'coTeachers.user',
             'members' => fn ($query) => $query->orderBy('name')->orderBy('first_name'),
         ])->loadCount('members');
 
@@ -39,7 +40,7 @@ class ClassroomMembershipController extends Controller
      */
     public function remove(Classroom $classroom, User $member): Response
     {
-        Gate::authorize('manage', $classroom);
+        Gate::authorize('manageStudents', $classroom);
 
         $classroom->members()->detach($member->id);
 

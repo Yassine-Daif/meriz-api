@@ -23,4 +23,8 @@ return [
 
     'max_memberships_per_user' => (int) env('CLASSROOMS_MAX_MEMBERSHIPS_PER_USER', 100),
 
+    // Co-profs d'une classe, invitations en attente comprises. Une SAE
+    // réunit 2 à 4 enseignants.
+    'max_teachers' => (int) env('CLASSROOMS_MAX_TEACHERS', 5),
+
 ];

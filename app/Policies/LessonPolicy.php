@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\TeachingRight;
 use App\Models\Classroom;
 use App\Models\Lesson;
 use App\Models\User;
@@ -16,11 +17,7 @@ class LessonPolicy
 
     public function create(User $user, Classroom $classroom): Response
     {
-        return $this->reserve(
-            $classroom->isTaughtBy($user),
-            fn () => $classroom->hasMember($user),
-            self::OWNER_ONLY_MESSAGE,
-        );
+        return $this->teacherRight($classroom, $user, TeachingRight::Library, fn () => $classroom->hasMember($user), self::OWNER_ONLY_MESSAGE);
     }
 
     public function view(User $user, Lesson $lesson): Response
@@ -30,11 +27,7 @@ class LessonPolicy
 
     public function manage(User $user, Lesson $lesson): Response
     {
-        return $this->reserve(
-            $lesson->classroom->isTaughtBy($user),
-            fn () => $this->canView($user, $lesson),
-            self::OWNER_ONLY_MESSAGE,
-        );
+        return $this->teacherRight($lesson->classroom, $user, TeachingRight::Library, fn () => $this->canView($user, $lesson), self::OWNER_ONLY_MESSAGE);
     }
 
     /**

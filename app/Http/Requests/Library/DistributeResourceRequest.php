@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Library;
 
+use App\Enums\TeachingRight;
+use App\Models\Classroom;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +18,8 @@ class DistributeResourceRequest extends FormRequest
     {
         return [
             'classroom_ids' => ['required', 'array', 'list', 'min:1', 'max:100'],
-            'classroom_ids.*' => ['required', 'ulid', 'distinct', Rule::exists('classrooms', 'id')->where('teacher_id', $this->user()->id)],
+            // Classes du prof, ou dont il est co-prof avec le droit bibliothèque.
+            'classroom_ids.*' => ['required', 'ulid', 'distinct', Rule::in(Classroom::taughtBy($this->user(), TeachingRight::Library)->pluck('id')->all())],
             'update_existing' => ['required', 'boolean'],
             'publish' => ['required', 'boolean'],
             'apply_settings' => ['required', 'boolean'],

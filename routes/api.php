@@ -11,9 +11,11 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\ClassroomMembershipController;
+use App\Http\Controllers\ClassroomTeacherController;
 use App\Http\Controllers\CollectionMoveController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\CoTeacherInvitationController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EducationVerificationController;
 use App\Http\Controllers\ExamModeController;
@@ -118,6 +120,9 @@ Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->
         ->middleware('throttle:join-classroom');
 
     Route::get('/classrooms', [ClassroomController::class, 'index']);
+    Route::get('/me/classroom-invitations', [CoTeacherInvitationController::class, 'index']);
+    Route::post('/classrooms/{classroom}/teachers', [ClassroomTeacherController::class, 'store'])
+        ->middleware('throttle:co-teacher-invitation');
     Route::get('/classrooms/{classroom}', [ClassroomController::class, 'show']);
 
     Route::middleware('throttle:60,1')->group(function () {
@@ -127,6 +132,10 @@ Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->
         Route::post('/classrooms/{classroom}/code', [ClassroomController::class, 'regenerateCode']);
         Route::delete('/classrooms/{classroom}/members/{member}', [ClassroomMembershipController::class, 'remove']);
         Route::delete('/classrooms/{classroom}/membership', [ClassroomMembershipController::class, 'leave']);
+        Route::patch('/classrooms/{classroom}/teachers/{seat}', [ClassroomTeacherController::class, 'update']);
+        Route::delete('/classrooms/{classroom}/teachers/{seat}', [ClassroomTeacherController::class, 'destroy']);
+        Route::post('/classroom-invitations/{invitation}/accept', [CoTeacherInvitationController::class, 'accept']);
+        Route::delete('/classroom-invitations/{invitation}', [CoTeacherInvitationController::class, 'decline']);
     });
 
     // Devoirs
