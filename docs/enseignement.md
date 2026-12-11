@@ -158,9 +158,38 @@ manuelle n'est demandé dans l'interface.
 
 Une adresse personnelle reste acceptée pour les autres catégories. Le choix
 Professeur impose une adresse scolaire à l'inscription. Le domaine est évalué
-par le serveur, à partir de `config/academic.php` et des compléments
-`ACADEMIC_EXTRA_DOMAINS`. Les académies françaises (`ac-*.fr`) sont couvertes,
-ainsi que les domaines universitaires et internationaux configurés.
+par le serveur (`AcademicDomainSources`), à partir de quatre sources :
+
+- `config/academic.php` et les compléments `ACADEMIC_EXTRA_DOMAINS` ;
+- `resources/academic/domains.txt`, la liste écrite à la main, une source
+  officielle par domaine (écoles italiennes `edu.it`, `sch.uk`, `ac.ma`…) ;
+- la table `academic_domains`, éditée dans l'admin, sans déploiement ;
+- `resources/academic/imported.php`, environ 29 000 domaines d'universités et
+  d'écoles tirés de JetBrains swot et de Hipo (licence MIT,
+  `resources/academic/LICENCES.md`). La liste d'exclusion de swot (webmails,
+  domaines détournés) s'applique à eux, jamais aux motifs écrits à la main.
+  On la régénère sur un poste de dev avec `php artisan academic:import`.
+
+`php artisan academic:refresh` marque scolaires les comptes que la liste à
+jour reconnaît. Sans `--apply`, il compte sans rien écrire. Il ne retire
+jamais un marquage et ne change pas le rôle.
+
+### Demande de vérification, adresse non reconnue
+
+La liste ne sera jamais complète. Un client récent peut envoyer
+`request_teacher_verification: true` et `teacher_institution` à l'inscription :
+le compte est créé, élève, avec une demande en attente. Un compte existant
+peut aussi la faire (`POST /me/teacher-verification`, email confirmé, une
+seule demande en attente). `GET /me/teacher-verification` donne l'état.
+
+Un administrateur décide dans *Communauté > Demandes prof* : valider,
+valider en ajoutant le domaine, ou refuser avec un motif. Valider écrit
+`teacher_verified_at` et `teacher_verification_source = admin`. Le rôle prof
+arrive dès que l'email est confirmé (`ActivateVerifiedTeacher`). La personne
+reçoit la décision par email, dans la langue de sa demande.
+
+Sans le nouveau champ, l'inscription prof avec une adresse inconnue reçoit
+le même refus qu'avant : un ancien client ne voit aucun changement.
 
 Un élève avec une adresse scolaire reste élève après confirmation. La promotion
 automatique requiert le choix Professeur. Un compte déjà inscrit, déclaré

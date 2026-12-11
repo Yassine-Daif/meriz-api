@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users;
 
 use App\Actions\Account\DeleteAccount;
 use App\Enums\UserRole;
+use App\Filament\Actions\AddAcademicDomainAction;
 use App\Filament\Resources\AdminResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
@@ -159,6 +160,8 @@ class UserResource extends AdminResource
 
                         return $record;
                     })
+                    ->hidden(fn (User $record) => $record->isAnonymized()),
+                AddAcademicDomainAction::make(fn (User $record) => $record->email)
                     ->hidden(fn (User $record) => $record->isAnonymized()),
                 self::deleteAccountAction(),
             ]);

@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\ExamEvent;
 use App\Models\Lesson;
 use App\Models\LessonMedium;
+use App\Models\TeacherVerificationRequest;
 use App\Models\TeachingResource;
 use App\Models\User;
 use App\Models\WorkspaceCollection;
@@ -62,6 +63,12 @@ class ExportAccountData
             ])->all(),
             'teaching_library' => $this->teachingLibrary($user),
             'exam_events' => $this->examEvents($user),
+            'teacher_verification_requests' => TeacherVerificationRequest::query()->where('user_id', $user->id)->orderBy('id')->get()
+                ->map(fn (TeacherVerificationRequest $request) => [
+                    'institution' => $request->institution, 'message' => $request->message, 'status' => $request->status,
+                    'decision_note' => $request->decision_note, 'created_at' => $request->created_at?->toIso8601String(),
+                    'decided_at' => $request->decided_at?->toIso8601String(),
+                ])->all(),
         ];
     }
 

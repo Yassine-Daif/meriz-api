@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactMessages;
 
+use App\Filament\Actions\AddAcademicDomainAction;
 use App\Filament\Resources\AdminResource;
 use App\Filament\Resources\ContactMessages\Pages\ManageContactMessages;
 use App\Models\ContactMessage;
@@ -106,6 +107,7 @@ class ContactMessageResource extends AdminResource
                     ->label('Remettre à traiter')
                     ->visible(fn (ContactMessage $record) => $record->isHandled())
                     ->action(fn (ContactMessage $record) => $record->forceFill(['handled_at' => null])->save()),
+                AddAcademicDomainAction::make(fn (ContactMessage $record) => $record->email),
                 DeleteAction::make(),
             ]);
     }

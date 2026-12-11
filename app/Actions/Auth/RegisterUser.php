@@ -2,6 +2,8 @@
 
 namespace App\Actions\Auth;
 
+use App\Actions\Teacher\RequestTeacherVerification;
+use App\Enums\UsageCategory;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\AcademicEmailChecker;
@@ -19,10 +21,11 @@ class RegisterUser
     public function __construct(
         private readonly AcademicEmailChecker $academic,
         private readonly IssueToken $issueToken,
+        private readonly RequestTeacherVerification $requestVerification,
     ) {}
 
     /**
-     * @param  array{name: string, first_name: string, email: string, password: string, device_name?: string|null}  $data
+     * @param  array{name: string, first_name: string, email: string, password: string, device_name?: string|null, usage_category?: string|null, request_teacher_verification?: bool, teacher_institution?: string|null, teacher_message?: string|null}  $data
      * @return array{user: User, token: string}
      */
     public function handle(array $data): array
@@ -39,6 +42,13 @@ class RegisterUser
             'is_academic' => $this->academic->isAcademic($email),
             'usage_category' => $data['usage_category'] ?? null,
         ])->save();
+
+        // Prof à l'adresse non reconnue : la demande part avec le compte.
+        // Le rôle viendra de la validation par un administrateur.
+        if (($data['request_teacher_verification'] ?? false) && $user->usage_category === UsageCategory::Teacher
+            && ! $user->is_academic && filled($data['teacher_institution'] ?? null)) {
+            $this->requestVerification->handle($user, (string) $data['teacher_institution'], $data['teacher_message'] ?? null);
+        }
 
         $this->sendVerificationLink($user);
 

@@ -34,6 +34,7 @@ use App\Http\Controllers\ServiceStatusController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\SubmissionGradeController;
 use App\Http\Controllers\TeacherRoleController;
+use App\Http\Controllers\TeacherVerificationController;
 use App\Http\Controllers\TeachingResourceController;
 use App\Http\Controllers\TeachingResourceMediumController;
 use App\Http\Controllers\WorkspaceCollectionController;
@@ -103,6 +104,8 @@ Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->
         Route::get('/exam', [ExamModeController::class, 'mine']);
         Route::patch('/', [MeController::class, 'update'])->middleware('throttle:60,1');
         Route::post('/teacher-role', [TeacherRoleController::class, 'store'])->middleware('throttle:6,1');
+        Route::get('/teacher-verification', [TeacherVerificationController::class, 'show']);
+        Route::post('/teacher-verification', [TeacherVerificationController::class, 'store'])->middleware('throttle:6,60');
         Route::get('/education', [EducationVerificationController::class, 'show']);
         Route::post('/education/invitations', [EducationVerificationController::class, 'invite'])->middleware('throttle:education-invitation');
         Route::post('/education/accept-invitation', [EducationVerificationController::class, 'accept'])->middleware('throttle:education-accept');

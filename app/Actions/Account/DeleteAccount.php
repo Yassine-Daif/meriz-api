@@ -40,6 +40,7 @@ class DeleteAccount
             WorkspaceCollection::where('user_id', $user->id)->get()->each->delete();
             TeachingResource::where('user_id', $user->id)->get()->each->delete();
             DB::table('education_referents')->where('user_id', $user->id)->delete();
+            DB::table('teacher_verification_requests')->where('user_id', $user->id)->delete();
             DB::table('education_invitations')->where('inviter_id', $user->id)->orWhere('email', $user->email)->delete();
 
             // 2. Les groupes qu'elle a créés disparaissent, avec leurs

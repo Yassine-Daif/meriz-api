@@ -105,5 +105,16 @@
     "Meriz : invitation comme co-prof": "Meriz: co-teacher invitation",
     ":inviter vous invite comme co-prof dans la classe « :classroom ».": ":inviter invites you to co-teach the class “:classroom”.",
     "Ouvrez Meriz, puis « Mes classes », pour accepter ou refuser.": "Open Meriz, then “My classes”, to accept or decline.",
-    "Si vous n’attendiez pas cette invitation, refusez-la ou ignorez ce message.": "If you were not expecting this invitation, decline it or ignore this message."
+    "Si vous n’attendiez pas cette invitation, refusez-la ou ignorez ce message.": "If you were not expecting this invitation, decline it or ignore this message.",
+    "Votre compte a déjà le rôle prof.": "Your account already has the teacher role.",
+    "Confirmez d’abord votre adresse email.": "Please confirm your email address first.",
+    "Une demande est déjà en attente.": "A request is already pending.",
+    "Meriz : votre compte prof est activé": "Meriz: your teacher account is active",
+    "Votre demande de vérification est validée : votre compte Meriz a maintenant le rôle prof.": "Your verification request is approved: your Meriz account now has the teacher role.",
+    "Ouvrez Meriz, puis « Mes classes », pour créer une classe et inviter vos élèves.": "Open Meriz, then “My classes”, to create a class and invite your students.",
+    "Ouvrir Meriz": "Open Meriz",
+    "Meriz : votre demande de vérification prof": "Meriz: your teacher verification request",
+    "Nous n’avons pas pu valider votre demande de vérification prof.": "We could not approve your teacher verification request.",
+    "Motif : :reason": "Reason: :reason",
+    "Vous pouvez répondre via le formulaire de contact de meriz.fr pour en parler.": "You can reply through the contact form on meriz.fr to discuss it."
 }

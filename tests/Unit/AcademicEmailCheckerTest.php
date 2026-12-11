@@ -60,6 +60,70 @@ class AcademicEmailCheckerTest extends TestCase
         $this->assertFalse($this->checker()->isAcademic($email));
     }
 
+    public function test_imported_domains_cover_their_subdomains(): void
+    {
+        $checker = new AcademicEmailChecker([], ['univ-exemple.fr' => true], []);
+
+        $this->assertTrue($checker->isAcademic('x@univ-exemple.fr'));
+        $this->assertTrue($checker->isAcademic('x@etu.univ-exemple.fr'));
+        $this->assertFalse($checker->isAcademic('x@univ-exemple.fr.evil.com'));
+        $this->assertFalse($checker->isAcademic('x@notuniv-exemple.fr'));
+        $this->assertSame('liste importée : univ-exemple.fr', $checker->explain('x@etu.univ-exemple.fr'));
+    }
+
+    public function test_an_excluded_suffix_beats_an_imported_domain(): void
+    {
+        $checker = new AcademicEmailChecker([], ['ecole.fr' => true], ['alumni.ecole.fr' => true]);
+
+        $this->assertTrue($checker->isAcademic('x@ecole.fr'));
+        $this->assertFalse($checker->isAcademic('x@alumni.ecole.fr'));
+        $this->assertFalse($checker->isAcademic('x@a.alumni.ecole.fr'));
+    }
+
+    public function test_a_handwritten_pattern_beats_the_exclusions(): void
+    {
+        // Ajouté à la main, donc décidé : l'exclusion importée ne l'annule pas.
+        $checker = new AcademicEmailChecker(['alumni.ecole.fr'], ['ecole.fr' => true], ['alumni.ecole.fr' => true]);
+
+        $this->assertSame('motif alumni.ecole.fr', $checker->explain('x@alumni.ecole.fr'));
+    }
+
+    public function test_the_shipped_lists_cover_the_domains_seen_in_production(): void
+    {
+        $imported = require __DIR__.'/../../resources/academic/imported.php';
+        $manual = array_values(array_filter(array_map(
+            fn (string $line) => strtolower(trim(explode('#', $line, 2)[0])),
+            file(__DIR__.'/../../resources/academic/domains.txt', FILE_IGNORE_NEW_LINES) ?: [],
+        )));
+        $config = require __DIR__.'/../../config/academic.php';
+        $checker = new AcademicEmailChecker(
+            [...$config['domains'], ...$manual],
+            array_fill_keys($imported['domains'], true),
+            array_fill_keys($imported['excluded'], true),
+        );
+
+        foreach (['x@lycee.edu.it', 'x@scuola.istruzione.it', 'x@edu.esiee.fr', 'x@uit.ac.ma', 'x@etudiant.univ-reims.fr', 'x@ecole.zone.sch.uk'] as $email) {
+            $this->assertTrue($checker->isAcademic($email), $email);
+        }
+        foreach (['x@gmail.com', 'x@icloud.com', 'x@gmx.com', 'x@istruzione.it', 'x@edu.fake.com'] as $email) {
+            $this->assertFalse($checker->isAcademic($email), $email);
+        }
+    }
+
+    public function test_a_lookup_stays_fast_on_the_full_list(): void
+    {
+        $imported = require __DIR__.'/../../resources/academic/imported.php';
+        $checker = new AcademicEmailChecker(['edu', 'ac-*.fr'], array_fill_keys($imported['domains'], true), array_fill_keys($imported['excluded'], true));
+
+        $start = hrtime(true);
+        for ($i = 0; $i < 1000; $i++) {
+            $checker->isAcademic('prenom.nom@etu.univ-lille.fr');
+        }
+        $perLookupMs = (hrtime(true) - $start) / 1e6 / 1000;
+
+        $this->assertLessThan(1.0, $perLookupMs);
+    }
+
     public function test_extra_domains_from_config_are_recognized(): void
     {
         $this->assertFalse($this->checker()->isAcademic('x@mon-lycee.org'));

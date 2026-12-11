@@ -167,6 +167,16 @@ email, on marque traité, on supprime. Le menu affiche le nombre de messages à
 traiter. Aucun email n'est envoyé à l'arrivée d'un message. Les messages de
 plus de 12 mois sont supprimés chaque nuit (`model:prune`).
 
+*Communauté > Domaines scolaires* est la seconde exception : on y ajoute un
+domaine scolaire sans déploiement (motif, pays, note), et « Tester une
+adresse » dit quelle règle la reconnaît. Les webmails sont refusés. Une
+fiche de compte ou un message de contact proposent aussi « Ajouter son
+domaine ».
+
+*Communauté > Demandes prof* liste les demandes de vérification prof. On
+valide, on valide en ajoutant le domaine, ou on refuse avec un motif envoyé
+à la personne. Voir [enseignement.md](enseignement.md#demande-de-vérification-adresse-non-reconnue).
+
 **Les contenus de travail ne s'affichent jamais**, même en lecture seule :
 un schéma, une copie rendue, une page de cours sont le travail de personnes
 réelles, souvent mineures. Le panneau en montre la taille, pas le contenu.

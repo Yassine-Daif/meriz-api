@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Routing\ScopedRouteBindings;
+use App\Services\AcademicDomainSources;
 use App\Services\AcademicEmailChecker;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -21,9 +22,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(AcademicDomainSources::class, fn ($app) => new AcademicDomainSources(
+            $app['config']->get('academic.domains', []),
+            resource_path('academic/domains.txt'),
+            resource_path('academic/imported.php'),
+        ));
         $this->app->singleton(
             AcademicEmailChecker::class,
-            fn ($app) => new AcademicEmailChecker($app['config']->get('academic.domains', [])),
+            fn ($app) => $app->make(AcademicDomainSources::class)->checker(),
         );
     }
 

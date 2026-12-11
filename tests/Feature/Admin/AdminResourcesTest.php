@@ -72,6 +72,8 @@ class AdminResourcesTest extends TestCase
             'rendus' => ['/admin/submissions'],
             'commentaires' => ['/admin/comments'],
             'documents' => ['/admin/documents'],
+            'domaines scolaires' => ['/admin/academic-domains'],
+            'demandes prof' => ['/admin/teacher-verification-requests'],
         ];
     }
 

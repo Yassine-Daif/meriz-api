@@ -1,0 +1,30 @@
+# Domaines scolaires écrits à la main, avec leur source.
+#
+# Même syntaxe que config/academic.php : un motif par ligne, il couvre le
+# domaine et ses sous-domaines, * vaut un seul morceau sans point. Tout
+# ce qui suit # est un commentaire.
+#
+# Règle : un domaine n'entre ici que si une page officielle prouve qu'il
+# est réservé à l'enseignement. Un domaine d'administration qui couvre
+# tous les agents de l'État n'entre pas. Les universités du monde viennent
+# des listes importées (imported.php), inutile de les recopier ici.
+
+# Italie
+# Écoles publiques et privées reconnues, une école par nom sous edu.it.
+# Source : registre .it, https://www.nic.it/en/edu-it-domains
+edu.it
+# Messagerie du ministère de l'Éducation pour les profs et le personnel
+# ATA des écoles. Le reste d'istruzione.it couvre aussi les agents du
+# ministère : il n'entre pas.
+# Source : https://www.istruzione.it/nuova-peo/allegati/Guida_CONF_Thunderbird_ver1.1.pdf
+scuola.istruzione.it
+
+# Royaume-Uni
+# Écoles du Royaume-Uni, nom.zone.sch.uk.
+# Source : règles de Nominet, https://nominet.uk/wp-content/uploads/2025/03/School-domain-name-rules.pdf
+sch.uk
+
+# Maroc
+# Zone réservée aux établissements d'enseignement, sur accord de l'ANRT.
+# Source : https://www.genious.net/en/domain-names/domain-extensions/acma
+ac.ma
