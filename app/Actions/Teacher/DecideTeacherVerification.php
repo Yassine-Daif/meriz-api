@@ -28,16 +28,24 @@ class DecideTeacherVerification
     {
         DB::transaction(function () use ($request, $admin, $note) {
             $this->close($request, TeacherVerificationRequest::APPROVED, $admin, $note);
-            $user = $request->user;
-            $user->forceFill([
-                'usage_category' => UsageCategory::Teacher,
-                'teacher_verified_at' => now(),
-                'teacher_verification_source' => 'admin',
-            ])->save();
-            $this->activate->handle($user);
+            $this->approveUser($request->user);
         });
 
         $this->tell($request);
+    }
+
+    /**
+     * Valide un compte sans demande (depuis un message de contact). Pas
+     * d'email ici : l'administrateur répond lui-même au message.
+     */
+    public function approveUser(User $user): void
+    {
+        $user->forceFill([
+            'usage_category' => UsageCategory::Teacher,
+            'teacher_verified_at' => now(),
+            'teacher_verification_source' => 'admin',
+        ])->save();
+        $this->activate->handle($user);
     }
 
     public function reject(TeacherVerificationRequest $request, User $admin, string $reason): void

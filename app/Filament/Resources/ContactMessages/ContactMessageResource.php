@@ -2,18 +2,18 @@
 
 namespace App\Filament\Resources\ContactMessages;
 
-use App\Filament\Actions\AddAcademicDomainAction;
 use App\Filament\Resources\AdminResource;
 use App\Filament\Resources\ContactMessages\Pages\ManageContactMessages;
+use App\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
 use App\Models\ContactMessage;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\ViewAction;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
@@ -22,8 +22,9 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Les messages laissés sur le formulaire de contact du site meriz.fr.
  *
- * Lecture seule : on lit, on répond par email, on marque traité, on
- * supprime. Le texte est affiché échappé, jamais interprété en HTML.
+ * La fiche d'un message montre le fil (le message, puis les réponses) et
+ * permet de répondre par email depuis l'administration. Le texte est
+ * affiché échappé, jamais interprété en HTML.
  * Conservation : 12 mois (ContactMessage::prunable).
  */
 class ContactMessageResource extends AdminResource
@@ -38,14 +39,16 @@ class ContactMessageResource extends AdminResource
 
     protected static ?string $navigationLabel = 'Messages de contact';
 
+    protected static ?string $breadcrumb = 'Messages de contact';
+
     protected static string|\UnitEnum|null $navigationGroup = 'Pilotage';
 
     protected static ?int $navigationSort = 4;
 
-    /** Le nombre de messages à traiter, dans le menu. */
+    /** Le nombre de messages sans réponse, dans le menu. */
     public static function getNavigationBadge(): ?string
     {
-        $count = ContactMessage::query()->whereNull('handled_at')->count();
+        $count = ContactMessage::query()->where('status', ContactMessage::NEW)->count();
 
         return $count > 0 ? (string) $count : null;
     }
@@ -53,24 +56,57 @@ class ContactMessageResource extends AdminResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            TextEntry::make('name')->label('Nom')->placeholder('Non précisé'),
-            TextEntry::make('email')->label('Adresse')->copyable(),
-            TextEntry::make('topic')->label('Sujet')
-                ->formatStateUsing(fn (string $state) => ContactMessage::TOPIC_LABELS[$state] ?? $state),
-            TextEntry::make('language')->label('Langue du site'),
-            TextEntry::make('created_at')->label('Reçu le')->dateTime('d/m/Y H:i'),
-            TextEntry::make('message')->label('Message')->columnSpanFull()
-                ->extraAttributes(['style' => 'white-space: pre-wrap']),
+            Section::make('Message')->columns(3)->columnSpanFull()->schema([
+                TextEntry::make('name')->label('Nom')->placeholder('Non précisé'),
+                TextEntry::make('email')->label('Adresse')->copyable(),
+                TextEntry::make('status')->label('État')->badge()
+                    ->formatStateUsing(fn (string $state) => ContactMessage::STATUS_LABELS[$state] ?? $state)
+                    ->color(fn (string $state) => match ($state) {
+                        ContactMessage::NEW => 'warning',
+                        ContactMessage::REPLIED => 'info',
+                        default => 'success',
+                    }),
+                TextEntry::make('topic')->label('Sujet')
+                    ->formatStateUsing(fn (string $state) => ContactMessage::TOPIC_LABELS[$state] ?? $state),
+                TextEntry::make('language')->label('Langue du site')
+                    ->formatStateUsing(fn (string $state) => $state === 'en' ? 'Anglais' : 'Français'),
+                TextEntry::make('created_at')->label('Reçu le')->dateTime('d/m/Y H:i'),
+                TextEntry::make('message')->label('Message')->columnSpanFull()
+                    ->formatStateUsing(fn (string $state) => self::multiline($state))->html(),
+            ]),
+            Section::make('Réponses')->columnSpanFull()
+                ->visible(fn (ContactMessage $record) => $record->replies()->exists())
+                ->schema([
+                    RepeatableEntry::make('replies')->hiddenLabel()->columns(3)->schema([
+                        TextEntry::make('admin.first_name')->label('Par')->placeholder('Compte supprimé'),
+                        TextEntry::make('sent_at')->label('Envoyée le')->dateTime('d/m/Y H:i')->placeholder('Non envoyée'),
+                        TextEntry::make('error')->label('Échec de l’envoi')->color('danger')->placeholder('Aucun'),
+                        TextEntry::make('body')->label('Réponse')->columnSpanFull()
+                            ->formatStateUsing(fn (string $state) => self::multiline($state))->html(),
+                    ]),
+                ]),
         ]);
+    }
+
+    /** Texte saisi par quelqu'un, échappé, avec ses retours à la ligne. */
+    private static function multiline(string $text): string
+    {
+        return nl2br(e($text), false);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                IconColumn::make('handled_at')
-                    ->label('Traité')
-                    ->boolean(),
+                TextColumn::make('status')
+                    ->label('État')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => ContactMessage::STATUS_LABELS[$state] ?? $state)
+                    ->color(fn (string $state) => match ($state) {
+                        ContactMessage::NEW => 'warning',
+                        ContactMessage::REPLIED => 'info',
+                        default => 'success',
+                    }),
                 TextColumn::make('topic')
                     ->label('Sujet')
                     ->formatStateUsing(fn (string $state) => ContactMessage::TOPIC_LABELS[$state] ?? $state),
@@ -88,26 +124,25 @@ class ContactMessageResource extends AdminResource
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
+            ->recordUrl(fn (ContactMessage $record) => static::getUrl('view', ['record' => $record]))
             ->filters([
                 Filter::make('todo')
                     ->label('À traiter')
-                    ->query(fn (Builder $query) => $query->whereNull('handled_at')),
+                    ->query(fn (Builder $query) => $query->where('status', '!=', ContactMessage::HANDLED)),
             ])
             ->recordActions([
-                ViewAction::make()->label('Lire'),
-                Action::make('reply')
-                    ->label('Répondre')
-                    ->url(fn (ContactMessage $record) => 'mailto:'.rawurlencode($record->email)
-                        .'?subject='.rawurlencode('Re : votre message à Meriz')),
+                Action::make('read')
+                    ->label('Ouvrir')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->url(fn (ContactMessage $record) => static::getUrl('view', ['record' => $record])),
                 Action::make('handle')
                     ->label('Marquer traité')
                     ->visible(fn (ContactMessage $record) => ! $record->isHandled())
-                    ->action(fn (ContactMessage $record) => $record->forceFill(['handled_at' => now()])->save()),
+                    ->action(fn (ContactMessage $record) => $record->markHandled()),
                 Action::make('reopen')
-                    ->label('Remettre à traiter')
+                    ->label('Rouvrir')
                     ->visible(fn (ContactMessage $record) => $record->isHandled())
-                    ->action(fn (ContactMessage $record) => $record->forceFill(['handled_at' => null])->save()),
-                AddAcademicDomainAction::make(fn (ContactMessage $record) => $record->email),
+                    ->action(fn (ContactMessage $record) => $record->reopen()),
                 DeleteAction::make(),
             ]);
     }
@@ -116,6 +151,7 @@ class ContactMessageResource extends AdminResource
     {
         return [
             'index' => ManageContactMessages::route('/'),
+            'view' => ViewContactMessage::route('/{record}'),
         ];
     }
 }

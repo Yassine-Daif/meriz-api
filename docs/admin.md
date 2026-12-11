@@ -162,10 +162,18 @@ l'admin. L'application l'affiche en bandeau dans les 48 heures avant le début.
 Voir [deploiement.md](deploiement.md#mise-à-jour-sans-perte-de-travail).
 
 *Pilotage > Messages de contact* reçoit les messages du formulaire du site
-meriz.fr. Rien ne s'y crée et rien ne s'y modifie : on lit, on répond par
-email, on marque traité, on supprime. Le menu affiche le nombre de messages à
-traiter. Aucun email n'est envoyé à l'arrivée d'un message. Les messages de
-plus de 12 mois sont supprimés chaque nuit (`model:prune`).
+meriz.fr. Un clic ouvre la fiche : le message, puis les réponses envoyées
+(auteur, date, échec éventuel). « Répondre » propose un modèle (vérification
+prof faite, domaine ajouté, problème reçu, merci) dans la langue du site du
+message, à relire avant l'envoi. La réponse part tout de suite par email,
+avec le message d'origine cité et un Reply-To vers `CONTACT_REPLY_TO` : la
+réponse de la personne arrive dans cette boîte, pas dans l'admin. Un envoi
+raté reste dans le fil avec « Réessayer l'envoi ». La fiche propose aussi
+« Marquer traité », « Rouvrir » et, si l'adresse a un compte, « Voir le
+compte » et « Valider comme prof ». État d'un message : nouveau, répondu,
+traité. Le menu compte les nouveaux. Aucun email n'est envoyé à l'arrivée
+d'un message. Les messages de plus de 12 mois sont supprimés chaque nuit
+(`model:prune`), avec leurs réponses.
 
 *Communauté > Domaines scolaires* est la seconde exception : on y ajoute un
 domaine scolaire sans déploiement (motif, pays, note), et « Tester une

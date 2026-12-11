@@ -115,4 +115,12 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    | Adresse de réponse des emails envoyés depuis l'administration (réponse à
+    | un message de contact). Sans elle, la personne répondrait à l'adresse
+    | d'expédition, qui n'est pas lue.
+    */
+
+    'contact_reply_to' => env('CONTACT_REPLY_TO'),
+
 ];
