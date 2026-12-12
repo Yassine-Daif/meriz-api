@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Filament\Pages\Monitoring;
+use App\Filament\Widgets\AlertsWidget;
 use App\Filament\Widgets\HealthSummaryWidget;
+use App\Models\ContactMessage;
 use App\Models\User;
 use App\Services\ServerReadings;
 use App\Services\StatusMonitors;
@@ -156,6 +159,23 @@ class MonitoringTest extends TestCase
         Livewire::test(HealthSummaryWidget::class)
             ->assertSee('Sonde en panne : API.')
             ->assertSee('Voir le monitoring');
+    }
+
+    public function test_dashboard_alerts_and_menu_badge_say_what_waits(): void
+    {
+        $this->configureStatusPage();
+        $this->fakeKuma();
+        ContactMessage::create(['email' => 'camille@exemple.fr', 'topic' => 'bug', 'message' => 'Le bouton ne répond pas.', 'language' => 'fr']);
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(AlertsWidget::class)
+            ->assertSee('À traiter')
+            ->assertSee('Nouveau(x), sans réponse')
+            ->assertSee('Aucune demande en attente')
+            ->assertSee('1 en panne')
+            ->assertSee('Aucune sauvegarde complète relevée');
+        $this->assertSame('1', Monitoring::getNavigationBadge());
+        $this->get('/admin')->assertOk();
     }
 
     public function test_server_readings_come_from_proc(): void

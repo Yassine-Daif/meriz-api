@@ -37,7 +37,29 @@ Le compte doit déjà exister, et ne pas avoir été supprimé par son titulaire
 `is_admin` est absent de `#[Fillable]` et de toutes les API Resources : il ne
 s'écrit ni ne se lit par l'API, dans aucune requête.
 
-## Le tableau de bord
+## L'apparence et le menu
+
+Le panneau reprend l'identité de Meriz : le violet de l'application en
+couleur principale, des gris chauds, la police Outfit servie depuis le
+serveur (`public/meriz-admin/`, aucune requête vers un service de polices),
+le logo et le favicon. Tous les couples texte et fond passent le contraste
+AA, en clair comme en sombre. Pas de build Vite : une feuille CSS simple et
+les couleurs du `AdminPanelProvider` suffisent.
+
+Le dossier s'appelle `meriz-admin` et non `admin` : un dossier
+`public/admin` masquerait la route `/admin` (le serveur web le servirait
+avant Laravel).
+
+Le menu a cinq groupes :
+
+- **Pilotage** : vue d'ensemble, fréquentation, croissance, usage ;
+- **Supervision** : santé technique, monitoring (avec un badge rouge quand
+  une sonde ou le serveur demande un coup d'œil), maintenances programmées ;
+- **Communauté** : comptes, demandes prof, messages de contact, groupes,
+  domaines scolaires ;
+- **Enseignement** : classes, devoirs, cours, rendus ;
+- **Travaux** : documents, commentaires.
+
 
 Les données du logiciel : comptes, élèves et profs, classes, groupes, devoirs,
 rendus en attente de correction, cours, documents, commentaires, et deux
@@ -47,7 +69,12 @@ Les visites, les sources de trafic et le taux de clics ne sont **pas** ici :
 ça relève d'un outil d'analytics branché au déploiement, pas des données
 métier.
 
-Tout en haut, un résumé de la **santé technique** : « tout va bien », ou la
+Tout en haut, la rangée **À traiter** : les messages de contact nouveaux, les
+demandes prof en attente, l'état des sondes de la page de statut et celui de
+la dernière sauvegarde. Chaque case dit son état en mots et mène à la page
+qui permet d'agir.
+
+Juste dessous, un résumé de la **santé technique** : « tout va bien », ou la
 liste des points à voir, avec un lien vers la page Santé technique.
 
 Ensuite, le bloc **En ce moment**, relu toutes les 30 secondes :
@@ -118,7 +145,7 @@ nommé.
 
 ## La page Santé technique
 
-*Pilotage > Santé technique* (`/admin/sante`) :
+*Supervision > Santé technique* (`/admin/sante`) :
 
 - la dernière sauvegarde complète, lue dans `traffic/live.json`. Le script
   de fréquentation, qui tourne en root, recopie la dernière ligne de
@@ -133,7 +160,7 @@ nommé.
 
 ## La page Monitoring
 
-*Pilotage > Monitoring* (`/admin/monitoring`) :
+*Supervision > Monitoring* (`/admin/monitoring`) :
 
 - les sondes d'Uptime Kuma, lues sur l'API publique de la page de statut
   (`/api/status-page/{slug}` et `/api/status-page/heartbeat/{slug}`) :
@@ -183,12 +210,12 @@ contenus produits par les utilisateurs.
 l'application, par l'API, avec ses règles. Le panneau observe, corrige et
 supprime.
 
-Une exception : *Pilotage > Maintenances programmées*. Une annonce de
+Une exception : *Supervision > Maintenances programmées*. Une annonce de
 maintenance (message, début, fin facultative) n'a pas d'autre origine que
 l'admin. L'application l'affiche en bandeau dans les 48 heures avant le début.
 Voir [deploiement.md](deploiement.md#mise-à-jour-sans-perte-de-travail).
 
-*Pilotage > Messages de contact* reçoit les messages du formulaire du site
+*Communauté > Messages de contact* reçoit les messages du formulaire du site
 meriz.fr. Un clic ouvre la fiche : le message, puis les réponses envoyées
 (auteur, date, échec éventuel). « Répondre » propose un modèle (vérification
 prof faite, domaine ajouté, problème reçu, merci) dans la langue du site du

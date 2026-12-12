@@ -41,9 +41,9 @@ class ContactMessageResource extends AdminResource
 
     protected static ?string $breadcrumb = 'Messages de contact';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Pilotage';
+    protected static string|\UnitEnum|null $navigationGroup = 'Communauté';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     /** Le nombre de messages sans réponse, dans le menu. */
     public static function getNavigationBadge(): ?string

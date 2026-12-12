@@ -36,8 +36,8 @@ class SignupsMonthChartWidget extends ChartWidget
                 [
                     'label' => (string) $today->year,
                     'data' => $current,
-                    'borderColor' => 'rgb(217, 119, 6)',
-                    'backgroundColor' => 'rgba(245, 158, 11, 0.15)',
+                    'borderColor' => 'rgb(91, 82, 236)',
+                    'backgroundColor' => 'rgba(91, 82, 236, 0.15)',
                 ],
                 [
                     'label' => (string) $lastYear->year,

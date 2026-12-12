@@ -43,11 +43,17 @@ class InscriptionsChartWidget extends ChartWidget
             'datasets' => [[
                 'label' => 'Comptes créés',
                 'data' => $valeurs,
-                'backgroundColor' => 'rgba(245, 158, 11, 0.5)',
-                'borderColor' => 'rgb(245, 158, 11)',
+                'backgroundColor' => 'rgba(91, 82, 236, 0.5)',
+                'borderColor' => 'rgb(91, 82, 236)',
             ]],
             'labels' => $labels,
         ];
+    }
+
+    /** Des comptages : l'axe part de zéro, sans valeurs négatives ni décimales. */
+    protected function getOptions(): array
+    {
+        return ['scales' => ['y' => ['beginAtZero' => true, 'min' => 0, 'ticks' => ['precision' => 0]]]];
     }
 
     protected function getType(): string

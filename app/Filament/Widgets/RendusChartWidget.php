@@ -40,12 +40,18 @@ class RendusChartWidget extends ChartWidget
             'datasets' => [[
                 'label' => 'Rendus',
                 'data' => $valeurs,
-                'borderColor' => 'rgb(16, 185, 129)',
-                'backgroundColor' => 'rgba(16, 185, 129, 0.2)',
+                'borderColor' => 'rgb(91, 82, 236)',
+                'backgroundColor' => 'rgba(91, 82, 236, 0.2)',
                 'fill' => true,
             ]],
             'labels' => $labels,
         ];
+    }
+
+    /** Des comptages : l'axe part de zéro, sans valeurs négatives ni décimales. */
+    protected function getOptions(): array
+    {
+        return ['scales' => ['y' => ['beginAtZero' => true, 'min' => 0, 'ticks' => ['precision' => 0]]]];
     }
 
     protected function getType(): string

@@ -15,9 +15,9 @@ class Health extends Page
 
     protected static ?string $slug = 'sante';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Pilotage';
+    protected static string|\UnitEnum|null $navigationGroup = 'Supervision';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.health';
 

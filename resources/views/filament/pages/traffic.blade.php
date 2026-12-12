@@ -53,7 +53,7 @@
                         @foreach($report['daily'] as $row)
                             <tr style="border-top:1px solid #8883">
                                 <td style="padding:10px">{{ $row['label'] }}</td><td style="padding:10px">{{ $row['visitors'] }}</td><td style="padding:10px">{{ $row['hits'] }}</td>
-                                <td style="padding:10px"><meter style="width:100%;accent-color:#d97706" min="0" max="{{ max(1, max(array_column($report['daily'], 'hits'))) }}" value="{{ $row['hits'] }}" aria-label="Requêtes du {{ $row['label'] }}">{{ $row['hits'] }}</meter></td>
+                                <td style="padding:10px"><meter style="width:100%;accent-color:#5b52ec" min="0" max="{{ max(1, max(array_column($report['daily'], 'hits'))) }}" value="{{ $row['hits'] }}" aria-label="Requêtes du {{ $row['label'] }}">{{ $row['hits'] }}</meter></td>
                             </tr>
                         @endforeach
                         </tbody>

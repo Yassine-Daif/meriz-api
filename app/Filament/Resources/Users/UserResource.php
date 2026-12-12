@@ -10,12 +10,14 @@ use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -62,38 +64,52 @@ class UserResource extends AdminResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('first_name')
-                ->label('Prénom')
-                ->maxLength(100),
-            TextInput::make('name')
-                ->label('Nom')
-                ->required()
-                ->maxLength(100),
-            TextInput::make('email')
-                ->label('Adresse email')
-                ->disabled()
-                ->helperText("L'adresse ne se change pas depuis l'administration : elle sert à se connecter et elle est vérifiée."),
-            Select::make('role')
-                ->label('Rôle')
-                ->options(['student' => 'Élève', 'teacher' => 'Prof'])
-                ->required()
-                ->rules([Rule::enum(UserRole::class)])
-                ->helperText('Correction administrative du rôle. Ne donne pas accès à l\'administration.'),
-            Toggle::make('is_academic')
-                ->label('Adresse scolaire reconnue'),
-            Toggle::make('is_admin')
-                ->label('Administrateur')
-                ->disabled()
-                ->helperText('Se donne et se retire par php artisan meriz:admin.'),
-            Textarea::make('bio')
-                ->label('Présentation')
-                ->rows(3)
-                ->maxLength(280),
-            Toggle::make('bio_shared')->label('Présentation partagée'),
-            TextInput::make('contact')
-                ->label('Contact')
-                ->maxLength(255),
-            Toggle::make('contact_shared')->label('Contact partagé'),
+            Section::make('Identité')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('first_name')
+                        ->label('Prénom')
+                        ->maxLength(100),
+                    TextInput::make('name')
+                        ->label('Nom')
+                        ->required()
+                        ->maxLength(100),
+                    TextInput::make('email')
+                        ->label('Adresse email')
+                        ->disabled()
+                        ->columnSpanFull()
+                        ->helperText("L'adresse ne se change pas depuis l'administration : elle sert à se connecter et elle est vérifiée."),
+                ]),
+            Section::make('Rôle et accès')
+                ->columns(2)
+                ->schema([
+                    Select::make('role')
+                        ->label('Rôle')
+                        ->options(['student' => 'Élève', 'teacher' => 'Prof'])
+                        ->required()
+                        ->rules([Rule::enum(UserRole::class)])
+                        ->columnSpanFull()
+                        ->helperText('Correction administrative du rôle. Ne donne pas accès à l\'administration.'),
+                    Toggle::make('is_academic')
+                        ->label('Adresse scolaire reconnue'),
+                    Toggle::make('is_admin')
+                        ->label('Administrateur')
+                        ->disabled()
+                        ->helperText('Se donne et se retire par php artisan meriz:admin.'),
+                ]),
+            Section::make('Profil public')
+                ->description('Ce que les autres membres des classes voient, seulement si la case « partagé » est cochée.')
+                ->schema([
+                    Textarea::make('bio')
+                        ->label('Présentation')
+                        ->rows(3)
+                        ->maxLength(280),
+                    Toggle::make('bio_shared')->label('Présentation partagée'),
+                    TextInput::make('contact')
+                        ->label('Contact')
+                        ->maxLength(255),
+                    Toggle::make('contact_shared')->label('Contact partagé'),
+                ]),
         ]);
     }
 
@@ -120,9 +136,11 @@ class UserResource extends AdminResource
                 IconColumn::make('is_academic')
                     ->label('Scolaire')
                     ->boolean(),
-                IconColumn::make('email_verified_at')
-                    ->label('Vérifié')
-                    ->boolean(),
+                TextColumn::make('email_verified_at')
+                    ->label('Adresse confirmée')
+                    ->badge()
+                    ->state(fn (User $record) => $record->email_verified_at !== null ? 'Vérifié' : 'Non vérifié')
+                    ->color(fn (string $state) => $state === 'Vérifié' ? 'success' : 'warning'),
                 IconColumn::make('is_admin')
                     ->label('Admin')
                     ->boolean(),
@@ -161,9 +179,14 @@ class UserResource extends AdminResource
                         return $record;
                     })
                     ->hidden(fn (User $record) => $record->isAnonymized()),
-                AddAcademicDomainAction::make(fn (User $record) => $record->email)
+                ActionGroup::make([
+                    AddAcademicDomainAction::make(fn (User $record) => $record->email)
+                        ->hidden(fn (User $record) => $record->isAnonymized()),
+                    self::deleteAccountAction(),
+                ])
+                    ->label('Autres actions')
+                    ->tooltip('Autres actions')
                     ->hidden(fn (User $record) => $record->isAnonymized()),
-                self::deleteAccountAction(),
             ]);
     }
 

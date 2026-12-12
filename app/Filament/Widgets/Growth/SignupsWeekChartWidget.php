@@ -27,8 +27,8 @@ class SignupsWeekChartWidget extends ChartWidget
                 [
                     'label' => '7 derniers jours',
                     'data' => array_values($current),
-                    'backgroundColor' => 'rgba(245, 158, 11, 0.6)',
-                    'borderColor' => 'rgb(217, 119, 6)',
+                    'backgroundColor' => 'rgba(91, 82, 236, 0.6)',
+                    'borderColor' => 'rgb(91, 82, 236)',
                 ],
                 [
                     'label' => '7 jours d’avant',

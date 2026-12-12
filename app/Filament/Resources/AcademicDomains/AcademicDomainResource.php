@@ -24,7 +24,7 @@ class AcademicDomainResource extends AdminResource
 {
     protected static ?string $model = AcademicDomain::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
     protected static ?string $modelLabel = 'domaine scolaire';
 
@@ -33,6 +33,8 @@ class AcademicDomainResource extends AdminResource
     protected static ?string $navigationLabel = 'Domaines scolaires';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Communauté';
+
+    protected static ?int $navigationSort = 5;
 
     public static function canCreate(): bool
     {

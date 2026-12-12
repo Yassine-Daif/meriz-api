@@ -34,7 +34,7 @@ class MaintenanceWindowResource extends AdminResource
 
     protected static ?string $navigationLabel = 'Maintenances programmées';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Pilotage';
+    protected static string|\UnitEnum|null $navigationGroup = 'Supervision';
 
     protected static ?int $navigationSort = 3;
 

@@ -41,6 +41,8 @@ class TeacherVerificationRequestResource extends AdminResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Communauté';
 
+    protected static ?int $navigationSort = 2;
+
     public static function getNavigationBadge(): ?string
     {
         $count = TeacherVerificationRequest::query()->pending()->count();

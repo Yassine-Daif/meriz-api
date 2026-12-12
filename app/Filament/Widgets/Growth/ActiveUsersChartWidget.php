@@ -29,7 +29,7 @@ class ActiveUsersChartWidget extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Dans la journée', 'data' => $pick('day'), 'borderColor' => 'rgb(217, 119, 6)', 'backgroundColor' => 'rgba(245, 158, 11, 0.15)', 'pointRadius' => 0],
+                ['label' => 'Dans la journée', 'data' => $pick('day'), 'borderColor' => 'rgb(91, 82, 236)', 'backgroundColor' => 'rgba(91, 82, 236, 0.15)', 'pointRadius' => 0],
                 ['label' => 'Sur 7 jours', 'data' => $pick('week'), 'borderColor' => 'rgb(37, 99, 235)', 'backgroundColor' => 'rgba(37, 99, 235, 0.1)', 'borderDash' => [6, 4], 'pointRadius' => 0],
                 ['label' => 'Sur 30 jours', 'data' => $pick('month'), 'borderColor' => 'rgb(22, 163, 74)', 'backgroundColor' => 'rgba(22, 163, 74, 0.1)', 'borderDash' => [2, 3], 'pointRadius' => 0],
             ],
