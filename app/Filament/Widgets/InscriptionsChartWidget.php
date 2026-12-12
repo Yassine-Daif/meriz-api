@@ -23,6 +23,9 @@ class InscriptionsChartWidget extends ChartWidget
 
     protected ?string $maxHeight = '260px';
 
+    /** Côte à côte sur grand écran, l'un sous l'autre en dessous : assez large pour se lire. */
+    protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 1];
+
     protected function getData(): array
     {
         $labels = [];
@@ -50,10 +53,20 @@ class InscriptionsChartWidget extends ChartWidget
         ];
     }
 
-    /** Des comptages : l'axe part de zéro, sans valeurs négatives ni décimales. */
+    /**
+     * Des comptages : l'axe part de zéro, sans valeurs négatives ni décimales.
+     * Les dates restent à plat et s'espacent d'elles-mêmes : penchées, elles
+     * mangeaient la moitié de la hauteur quand le graphique est étroit.
+     */
     protected function getOptions(): array
     {
-        return ['scales' => ['y' => ['beginAtZero' => true, 'min' => 0, 'ticks' => ['precision' => 0]]]];
+        return [
+            'aspectRatio' => 1.6,
+            'scales' => [
+                'x' => ['ticks' => ['maxRotation' => 0, 'autoSkip' => true, 'autoSkipPadding' => 12]],
+                'y' => ['beginAtZero' => true, 'min' => 0, 'ticks' => ['precision' => 0]],
+            ],
+        ];
     }
 
     protected function getType(): string
