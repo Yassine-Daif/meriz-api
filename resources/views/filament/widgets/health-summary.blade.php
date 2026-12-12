@@ -12,6 +12,6 @@
         @else
             <p class="text-sm text-gray-600 dark:text-gray-300">Sauvegarde du jour, relevés à l’heure, aucune erreur serveur aujourd’hui.</p>
         @endif
-        <p style="margin-top:12px"><a href="{{ $url }}" class="text-primary-700 dark:text-primary-400" style="text-decoration:underline">Voir la santé technique</a></p>
+        <p style="margin-top:12px"><a href="{{ $url }}" class="text-primary-700 dark:text-primary-400" style="text-decoration:underline">Voir la santé technique</a> · <a href="{{ $monitoringUrl }}" class="text-primary-700 dark:text-primary-400" style="text-decoration:underline">Voir le monitoring</a></p>
     </x-filament::section>
 </x-filament-widgets::widget>

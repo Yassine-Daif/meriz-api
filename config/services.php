@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Page de statut publique (Uptime Kuma). url : l'adresse publique, pour
+    // les liens. api_url : l'adresse lue par le serveur, interne si possible
+    // (http://127.0.0.1:3001). Vide : la page Monitoring le dit, sans erreur.
+    'status_page' => [
+        'url' => env('STATUS_PAGE_URL'),
+        'api_url' => env('STATUS_PAGE_API_URL'),
+        'slug' => env('STATUS_PAGE_SLUG', 'meriz'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

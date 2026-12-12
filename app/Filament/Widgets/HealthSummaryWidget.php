@@ -3,6 +3,9 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Pages\Health;
+use App\Filament\Pages\Monitoring;
+use App\Services\ServerReadings;
+use App\Services\StatusMonitors;
 use App\Services\TechnicalHealth;
 use Filament\Widgets\Widget;
 
@@ -15,9 +18,17 @@ class HealthSummaryWidget extends Widget
 
     protected string $view = 'filament.widgets.health-summary';
 
-    /** @return array{problems: list<string>, url: string} */
+    /** @return array{problems: list<string>, url: string, monitoringUrl: string} */
     protected function getViewData(): array
     {
-        return ['problems' => app(TechnicalHealth::class)->problems(), 'url' => Health::getUrl()];
+        return [
+            'problems' => [
+                ...app(TechnicalHealth::class)->problems(),
+                ...app(StatusMonitors::class)->problems(),
+                ...app(ServerReadings::class)->problems(),
+            ],
+            'url' => Health::getUrl(),
+            'monitoringUrl' => Monitoring::getUrl(),
+        ];
     }
 }

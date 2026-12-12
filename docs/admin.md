@@ -131,6 +131,33 @@ nommé.
 - Reverb joignable ou non ;
 - l'âge du dernier relevé de fréquentation.
 
+## La page Monitoring
+
+*Pilotage > Monitoring* (`/admin/monitoring`) :
+
+- les sondes d'Uptime Kuma, lues sur l'API publique de la page de statut
+  (`/api/status-page/{slug}` et `/api/status-page/heartbeat/{slug}`) :
+  état en toutes lettres, disponibilité sur 24 h, sur 30 jours (badge
+  public `/api/badge/{id}/uptime/720`), temps de réponse moyen, dernier
+  contrôle. Un relevé est gardé 30 secondes ;
+- les derniers incidents, déduits des contrôles que Kuma publie. Ce n'est
+  pas tout l'historique : celui-ci reste dans Kuma, par tunnel SSH ;
+- la charge, la mémoire, le disque et la durée de fonctionnement, lus
+  dans `/proc` sans lancer de commande. Alertes : disque à plus de 85 %,
+  moins de 10 % de mémoire disponible, charge sur 5 minutes au-dessus du
+  nombre de processeurs ;
+- les services nginx, php-fpm, MariaDB, Reverb et Kuma, reconnus à leurs
+  processus, et le planificateur Laravel, qui laisse un battement en cache
+  chaque minute. Sans battement depuis 5 minutes, il est en retard.
+
+Réglages dans le `.env` : `STATUS_PAGE_URL` (adresse publique, pour le
+lien) et `STATUS_PAGE_API_URL` (adresse lue par le serveur, en prod
+`http://127.0.0.1:3001`). Vides, la page le dit sans erreur. Hors Linux,
+les relevés du serveur affichent « indisponible ».
+
+Ses alertes (sonde en panne, Kuma muet, disque, mémoire, charge, service
+arrêté, planificateur en retard) s'ajoutent au résumé du tableau de bord.
+
 ## Ce qui est modifiable, et ce qui ne l'est pas
 
 Dans la liste des comptes, les noms longs sont raccourcis à l'affichage. Leur
