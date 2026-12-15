@@ -249,6 +249,12 @@ rattache seul à un compte par le code de soutien du message (`MZ-XXXXXX`),
 sinon par l'email. Sinon, l'onglet *À rattacher* et « Rattacher à un
 compte » le font à la main. Un soutien d'au moins 3 € permet au compte de
 masquer les publicités pendant 30 jours (`App\Support\AdFree`).
+Un soutien reste « Nouveau » (pastille du menu) jusqu'à ce qu'on ouvre
+*Détails* ou qu'on le marque vu, seul ou en lot. Un don privé sur Ko-fi
+s'affiche « Anonyme » et va dans l'onglet *Dons anonymes* s'il n'a pas
+trouvé de compte. « Marquer comme test » range un essai dans l'onglet
+*Tests* : il ne compte plus pour le masquage. L'essai du bouton « Send
+test » de Ko-fi y va tout seul (identifiant de transaction fixe).
 
 *Communauté > Domaines scolaires* est la seconde exception : on y ajoute un
 domaine scolaire sans déploiement (motif, pays, note), et « Tester une

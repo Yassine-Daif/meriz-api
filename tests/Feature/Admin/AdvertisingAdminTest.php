@@ -40,6 +40,8 @@ class AdvertisingAdminTest extends TestCase
         Livewire::test(AlertsWidget::class)->assertSee('Demandes d’annonce')->assertSee('Soutiens à rattacher');
         $this->get('/admin/sponsors')->assertOk()->assertSee('Hébergeur');
         $this->get('/admin/supporter-payments?activeTab=a-rattacher')->assertOk();
+        $this->get('/admin/supporter-payments?activeTab=anonymes')->assertOk();
+        $this->get('/admin/supporter-payments?activeTab=tests')->assertOk();
         $this->get('/admin/contact-messages?activeTab=annonces')->assertOk()->assertSee('Demande d');
         $this->get('/admin/contact-messages/'.ContactMessage::query()->value('id'))->assertOk()->assertSee('Lancement');
     }
@@ -57,5 +59,29 @@ class AdvertisingAdminTest extends TestCase
             ->assertHasNoActionErrors();
 
         $this->assertSame($donor->id, $payment->fresh()?->user_id);
+    }
+
+    public function test_details_mark_seen_and_a_test_leaves_the_list(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $payment = SupporterPayment::query()->create([
+            'kofi_transaction_id' => 'tx-3', 'amount' => '5.00', 'currency' => 'EUR', 'type' => 'Donation',
+            'message' => 'Bravo pour Meriz', 'paid_at' => now(),
+        ]);
+        $other = SupporterPayment::query()->create([
+            'kofi_transaction_id' => 'tx-4', 'amount' => '3.00', 'currency' => 'EUR', 'type' => 'Donation', 'paid_at' => now(),
+        ]);
+
+        Livewire::test(ManageSupporterPayments::class)
+            ->mountAction(TestAction::make('view')->table($payment))
+            ->assertSee('Bravo pour Meriz');
+        $this->assertNotNull($payment->fresh()?->seen_at);
+
+        Livewire::test(ManageSupporterPayments::class)
+            ->callAction(TestAction::make('test')->table($other))
+            ->assertHasNoActionErrors()
+            ->assertCanNotSeeTableRecords([$other]);
+        $this->assertTrue($other->fresh()?->is_test);
+        $this->assertSame(0, SupporterPayment::query()->unseen()->count());
     }
 }

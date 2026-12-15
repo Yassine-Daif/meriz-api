@@ -79,6 +79,26 @@ class KofiWebhookTest extends TestCase
         $this->assertSame($owner->id, SupporterPayment::query()->first()?->user_id);
     }
 
+    public function test_a_ko_fi_test_never_hides_ads(): void
+    {
+        $user = User::factory()->create(['email' => 'camille@exemple.fr']);
+
+        $this->send(['kofi_transaction_id' => SupporterPayment::KOFI_TEST_TRANSACTION])->assertOk();
+
+        $this->assertTrue(SupporterPayment::query()->first()?->is_test);
+        $this->assertNull(AdFree::until($user));
+    }
+
+    public function test_a_private_donation_waits_with_the_anonymous_ones(): void
+    {
+        $this->send(['is_public' => false, 'email' => 'inconnu@exemple.fr'])->assertOk();
+
+        $payment = SupporterPayment::query()->firstOrFail();
+        $this->assertFalse($payment->is_public);
+        $this->assertSame(0, SupporterPayment::query()->toMatch()->count());
+        $this->assertSame(1, SupporterPayment::query()->unseen()->count());
+    }
+
     public function test_an_unknown_donor_waits_in_the_admin(): void
     {
         $this->send(['email' => 'inconnu@exemple.fr'])->assertOk();

@@ -26,9 +26,14 @@ class ManageSupporterPayments extends ManageRecords
     public function getTabs(): array
     {
         return [
-            'tous' => Tab::make('Tous'),
+            'tous' => Tab::make('Tous')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_test', false)),
             'a-rattacher' => Tab::make('À rattacher')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('user_id')),
+                ->modifyQueryUsing(fn (Builder $query) => $query->toMatch()),
+            'anonymes' => Tab::make('Dons anonymes')
+                ->modifyQueryUsing(fn (Builder $query) => $query->real()->where('is_public', false)),
+            'tests' => Tab::make('Tests')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_test', true)),
         ];
     }
 }

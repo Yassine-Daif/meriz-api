@@ -22,6 +22,7 @@ final class AdFree
     public static function until(User $user): ?CarbonImmutable
     {
         $paidAt = SupporterPayment::query()
+            ->real()
             ->where('user_id', $user->id)
             ->where('amount', '>=', self::MINIMUM_AMOUNT)
             ->max('paid_at');

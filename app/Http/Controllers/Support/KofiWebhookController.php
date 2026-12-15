@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
  * gardé une seule fois (kofi_transaction_id unique), puis rattaché à un
  * compte : par le code de soutien (MZ-XXXXXX) écrit dans le message, sinon
  * par l'email. Sinon, il attend dans l'admin qu'on le rattache à la main.
+ * Un envoi d'essai de Ko-fi est gardé, marqué comme test.
  */
 class KofiWebhookController extends Controller
 {
@@ -46,6 +47,8 @@ class KofiWebhookController extends Controller
             'currency' => Str::upper(Str::limit((string) ($data['currency'] ?? 'EUR'), 3, '')),
             'type' => Str::limit((string) ($data['type'] ?? 'Donation'), 30, ''),
             'is_subscription' => (bool) ($data['is_subscription_payment'] ?? false),
+            'is_public' => (bool) ($data['is_public'] ?? true),
+            'is_test' => $transaction === SupporterPayment::KOFI_TEST_TRANSACTION,
             'message' => $message,
             'paid_at' => isset($data['timestamp']) ? Carbon::parse((string) $data['timestamp']) : now(),
         ]);

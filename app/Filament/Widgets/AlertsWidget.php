@@ -39,7 +39,7 @@ class AlertsWidget extends StatsOverviewWidget
         $messages = ContactMessage::query()->where('status', ContactMessage::NEW)->where('topic', '!=', ContactMessage::ADVERTISING)->count();
         $ads = ContactMessage::query()->where('status', ContactMessage::NEW)->where('topic', ContactMessage::ADVERTISING)->count();
         $requests = TeacherVerificationRequest::query()->pending()->count();
-        $unmatched = SupporterPayment::query()->whereNull('user_id')->count();
+        $unmatched = SupporterPayment::query()->toMatch()->count();
 
         return array_values(array_filter([
             Stat::make('Messages de contact', $messages)
