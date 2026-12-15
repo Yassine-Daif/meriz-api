@@ -31,8 +31,11 @@ use App\Http\Controllers\MeController;
 use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\PrepareAcademicYearController;
 use App\Http\Controllers\ServiceStatusController;
+use App\Http\Controllers\SponsorController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\SubmissionGradeController;
+use App\Http\Controllers\Support\KofiWebhookController;
+use App\Http\Controllers\Support\SupportController;
 use App\Http\Controllers\TeacherRoleController;
 use App\Http\Controllers\TeacherVerificationController;
 use App\Http\Controllers\TeachingResourceController;
@@ -52,6 +55,18 @@ Route::get('/status', ServiceStatusController::class)
 // Formulaire de contact du site meriz.fr : sans compte, lu dans l'admin.
 Route::post('/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:contact');
+
+// Annonce sponsorisée du moment, lue par meriz.fr et l'appli sans compte.
+// Toute une classe peut partager une adresse IP, d'où un plafond large.
+Route::middleware('throttle:sponsor')->group(function () {
+    Route::get('/sponsor', [SponsorController::class, 'show']);
+    Route::get('/sponsor/{sponsor}/image', [SponsorController::class, 'image']);
+    Route::get('/sponsor/{sponsor}/go', [SponsorController::class, 'go']);
+});
+
+// Paiements de la page Ko-fi : appelé par Ko-fi, authentifié par son jeton.
+Route::post('/kofi/webhook', KofiWebhookController::class)
+    ->middleware('throttle:kofi-webhook');
 
 // Compteur anonyme des exercices ouverts, envoyé par l'application.
 Route::post('/stats/exercise-opened', ExerciseOpenedController::class)
@@ -103,6 +118,7 @@ Route::middleware(['auth:sanctum', 'throttle:api', RestrictDuringExam::class])->
         Route::get('/', [MeController::class, 'show']);
         Route::get('/exam', [ExamModeController::class, 'mine']);
         Route::patch('/', [MeController::class, 'update'])->middleware('throttle:60,1');
+        Route::patch('/support', [SupportController::class, 'update'])->middleware('throttle:30,1');
         Route::post('/teacher-role', [TeacherRoleController::class, 'store'])->middleware('throttle:6,1');
         Route::get('/teacher-verification', [TeacherVerificationController::class, 'show']);
         Route::post('/teacher-verification', [TeacherVerificationController::class, 'store'])->middleware('throttle:6,60');

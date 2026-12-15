@@ -48,6 +48,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'is_admin' => false,
         'bio_shared' => false,
         'contact_shared' => false,
+        'hide_ads' => false,
     ];
 
     /**
@@ -69,7 +70,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'is_academic' => 'boolean',
             'bio_shared' => 'boolean',
             'contact_shared' => 'boolean',
+            'hide_ads' => 'boolean',
         ];
+    }
+
+    /**
+     * Soutiens Ko-fi rattachés à ce compte (masquage des publicités).
+     *
+     * @return HasMany<SupporterPayment, $this>
+     */
+    public function supporterPayments(): HasMany
+    {
+        return $this->hasMany(SupporterPayment::class);
     }
 
     /**

@@ -14,18 +14,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Il ne naît que par POST /api/contact, et se lit dans l'admin, où l'on
  * peut y répondre (ContactReply). État : new, replied ou handled.
  *
+ * Le sujet « annonce » vient de la page « Annoncer sur Meriz » : details
+ * porte alors l'entreprise, le site, la formule voulue (PLANS)...
+ *
  * @property int $id
  * @property string $email
  * @property string $message
  * @property string $language
  * @property string $status
+ * @property array<string, string|null>|null $details
  */
-#[Fillable(['name', 'email', 'topic', 'message', 'language'])]
+#[Fillable(['name', 'email', 'topic', 'message', 'details', 'language'])]
 class ContactMessage extends Model
 {
     use Prunable;
 
-    public const TOPICS = ['question', 'bug', 'enseignement', 'autre'];
+    public const TOPICS = ['question', 'bug', 'enseignement', 'autre', 'annonce'];
+
+    public const ADVERTISING = 'annonce';
+
+    /** Formules d'annonce proposées sur la page « Annoncer sur Meriz ». */
+    public const PLANS = [
+        'month' => '1 mois, 29 €',
+        'quarter' => '3 mois, 79 €',
+        'launch' => 'Lancement, 19 € par mois pendant 3 mois',
+    ];
 
     public const NEW = 'new';
 
@@ -47,6 +60,7 @@ class ContactMessage extends Model
         'bug' => 'Problème dans Meriz',
         'enseignement' => 'Enseignement, établissement',
         'autre' => 'Autre',
+        'annonce' => "Demande d'annonce",
     ];
 
     /** Conservation : 12 mois, puis suppression par model:prune. */
@@ -88,6 +102,7 @@ class ContactMessage extends Model
     {
         return [
             'handled_at' => 'datetime',
+            'details' => 'array',
         ];
     }
 }

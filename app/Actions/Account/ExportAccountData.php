@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\ExamEvent;
 use App\Models\Lesson;
 use App\Models\LessonMedium;
+use App\Models\SupporterPayment;
 use App\Models\TeacherVerificationRequest;
 use App\Models\TeachingResource;
 use App\Models\User;
@@ -69,6 +70,16 @@ class ExportAccountData
                     'decision_note' => $request->decision_note, 'created_at' => $request->created_at?->toIso8601String(),
                     'decided_at' => $request->decided_at?->toIso8601String(),
                 ])->all(),
+            'support' => [
+                'code' => $user->supporter_code,
+                'hide_ads' => $user->hide_ads,
+                'payments' => SupporterPayment::query()->where('user_id', $user->id)->orderBy('paid_at')->get()
+                    ->map(fn (SupporterPayment $payment) => [
+                        'amount' => $payment->amount, 'currency' => $payment->currency, 'type' => $payment->type,
+                        'is_subscription' => $payment->is_subscription, 'message' => $payment->message,
+                        'paid_at' => $payment->paid_at->toIso8601String(),
+                    ])->all(),
+            ],
         ];
     }
 

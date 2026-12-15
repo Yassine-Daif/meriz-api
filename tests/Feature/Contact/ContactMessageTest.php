@@ -57,6 +57,38 @@ class ContactMessageTest extends TestCase
         $this->assertDatabaseCount('contact_messages', 0);
     }
 
+    public function test_an_advertising_request_keeps_its_details(): void
+    {
+        $details = [
+            'company' => 'Hébergeur Exemple', 'website' => 'https://hebergeur.example', 'siret' => '',
+            'plan' => 'quarter', 'start' => '2027-02-01', 'visual' => '', 'charter' => '1',
+        ];
+
+        $this->postJson('/api/contact', $this->payload(['topic' => 'annonce', 'message' => 'Un hébergement MySQL pour les étudiants et les développeurs.', 'details' => $details]))
+            ->assertStatus(202);
+
+        $message = ContactMessage::query()->firstOrFail();
+        $this->assertSame('annonce', $message->topic);
+        $this->assertSame('quarter', $message->details['plan'] ?? null);
+        $this->assertArrayNotHasKey('charter', $message->details ?? []);
+    }
+
+    public function test_an_advertising_request_needs_its_details_and_the_charter(): void
+    {
+        $this->postJson('/api/contact', $this->payload(['topic' => 'annonce', 'details' => ['company' => 'X', 'website' => 'pas une adresse', 'plan' => 'year']]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['details.website', 'details.plan', 'details.charter']);
+
+        $this->assertDatabaseCount('contact_messages', 0);
+    }
+
+    public function test_an_ordinary_message_ignores_details(): void
+    {
+        $this->postJson('/api/contact', $this->payload(['details' => ['company' => 'X']]))->assertStatus(202);
+
+        $this->assertNull(ContactMessage::query()->firstOrFail()->details);
+    }
+
     public function test_a_filled_trap_answers_the_same_and_keeps_nothing(): void
     {
         $this->postJson('/api/contact', $this->payload(['website' => 'https://spam.example']))

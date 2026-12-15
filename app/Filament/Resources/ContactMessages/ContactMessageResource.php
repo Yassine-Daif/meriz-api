@@ -74,6 +74,19 @@ class ContactMessageResource extends AdminResource
                 TextEntry::make('message')->label('Message')->columnSpanFull()
                     ->formatStateUsing(fn (string $state) => self::multiline($state))->html(),
             ]),
+            Section::make('Détails de l’annonce')->columns(3)->columnSpanFull()
+                ->visible(fn (ContactMessage $record) => $record->topic === ContactMessage::ADVERTISING && is_array($record->details))
+                ->schema([
+                    TextEntry::make('details.company')->label('Entreprise'),
+                    TextEntry::make('details.website')->label('Site web')
+                        ->url(fn (?string $state) => $state, shouldOpenInNewTab: true),
+                    TextEntry::make('details.siret')->label('SIRET ou TVA')->placeholder('Non précisé')->copyable(),
+                    TextEntry::make('details.plan')->label('Formule voulue')
+                        ->formatStateUsing(fn (?string $state) => ContactMessage::PLANS[$state] ?? $state),
+                    TextEntry::make('details.start')->label('Début souhaité')->placeholder('Non précisé')->date('d/m/Y'),
+                    TextEntry::make('details.visual')->label('Visuel')->placeholder('Aucun lien')
+                        ->url(fn (?string $state) => $state, shouldOpenInNewTab: true),
+                ]),
             Section::make('Réponses')->columnSpanFull()
                 ->visible(fn (ContactMessage $record) => $record->replies()->exists())
                 ->schema([

@@ -16,7 +16,10 @@ class ContactMessageController extends Controller
     {
         // Un robot reçoit la même réponse qu'une personne, et rien n'est gardé.
         if (! $request->looksAutomated()) {
-            ContactMessage::create($request->safe()->only(['name', 'email', 'topic', 'message', 'language']));
+            ContactMessage::create([
+                ...$request->safe()->only(['name', 'email', 'topic', 'message', 'language']),
+                'details' => $request->advertisingDetails(),
+            ]);
         }
 
         return response()->json(['message' => 'Message reçu.'], 202);

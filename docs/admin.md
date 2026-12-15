@@ -229,6 +229,27 @@ traité. Le menu compte les nouveaux. Aucun email n'est envoyé à l'arrivée
 d'un message. Les messages de plus de 12 mois sont supprimés chaque nuit
 (`model:prune`), avec leurs réponses.
 
+Les messages de la page « Annoncer sur Meriz » (sujet `annonce`) arrivent
+dans le même écran, onglet *Demandes d'annonce*. La fiche ajoute les
+détails : entreprise, site, SIRET ou TVA, formule voulue (1 mois à 29 €,
+3 mois à 79 €, lancement à 19 € par mois), début souhaité, lien du visuel.
+Le tableau de bord les compte à part dans « À traiter ».
+
+*Pilotage > Annonces* est une autre exception : on y crée l'annonce
+sponsorisée (annonceur, titre, texte, lien, image, début et fin). Une seule
+annonce à la fois : deux périodes ne se chevauchent pas. Sans annonce en
+cours, les emplacements de meriz.fr et de l'accueil de l'appli présentent
+« Annoncer sur Meriz ». L'image reste sur le disque du serveur et passe
+par `/api/sponsor/{id}/image`. Les affichages et les clics sont des totaux
+par jour (`sponsor_stats`), sans rien garder du visiteur.
+
+*Pilotage > Soutiens Ko-fi* liste les paiements reçus par le webhook
+`/api/kofi/webhook` (jeton `KOFI_VERIFICATION_TOKEN`). Un soutien se
+rattache seul à un compte par le code de soutien du message (`MZ-XXXXXX`),
+sinon par l'email. Sinon, l'onglet *À rattacher* et « Rattacher à un
+compte » le font à la main. Un soutien d'au moins 3 € permet au compte de
+masquer les publicités pendant 30 jours (`App\Support\AdFree`).
+
 *Communauté > Domaines scolaires* est la seconde exception : on y ajoute un
 domaine scolaire sans déploiement (motif, pays, note), et « Tester une
 adresse » dit quelle règle la reconnaît. Les webmails sont refusés. Une

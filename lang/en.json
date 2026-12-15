@@ -118,5 +118,6 @@
     "Motif : :reason": "Reason: :reason",
     "Vous pouvez répondre via le formulaire de contact de meriz.fr pour en parler.": "You can reply through the contact form on meriz.fr to discuss it.",
     "Re : votre message à Meriz": "Re: your message to Meriz",
-    "Votre message du :date :": "Your message of :date:"
+    "Votre message du :date :": "Your message of :date:",
+    "Masquer les publicités est réservé aux personnes qui soutiennent Meriz : un don d’au moins :amount € depuis la page de soutien, avec votre compte, l’active pendant :days jours.": "Hiding ads is for people who support Meriz: a donation of at least €:amount from the support page, with your account, turns it on for :days days."
 }

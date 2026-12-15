@@ -5,8 +5,10 @@ namespace App\Filament\Widgets;
 use App\Filament\Pages\Health;
 use App\Filament\Pages\Monitoring;
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
+use App\Filament\Resources\SupporterPayments\SupporterPaymentResource;
 use App\Filament\Resources\TeacherVerificationRequests\TeacherVerificationRequestResource;
 use App\Models\ContactMessage;
+use App\Models\SupporterPayment;
 use App\Models\TeacherVerificationRequest;
 use App\Services\StatusMonitors;
 use App\Services\TechnicalHealth;
@@ -34,23 +36,36 @@ class AlertsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $messages = ContactMessage::query()->where('status', ContactMessage::NEW)->count();
+        $messages = ContactMessage::query()->where('status', ContactMessage::NEW)->where('topic', '!=', ContactMessage::ADVERTISING)->count();
+        $ads = ContactMessage::query()->where('status', ContactMessage::NEW)->where('topic', ContactMessage::ADVERTISING)->count();
         $requests = TeacherVerificationRequest::query()->pending()->count();
+        $unmatched = SupporterPayment::query()->whereNull('user_id')->count();
 
-        return [
+        return array_values(array_filter([
             Stat::make('Messages de contact', $messages)
                 ->description($messages === 0 ? 'Aucun message nouveau' : 'Nouveau(x), sans réponse')
                 ->descriptionIcon($messages === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedEnvelope)
                 ->color($messages === 0 ? 'gray' : 'warning')
-                ->url(ContactMessageResource::getUrl()),
+                ->url(ContactMessageResource::getUrl(parameters: ['activeTab' => 'messages'])),
+            Stat::make('Demandes d’annonce', $ads)
+                ->description($ads === 0 ? 'Aucune demande nouvelle' : 'Nouvelle(s), sans réponse')
+                ->descriptionIcon($ads === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedMegaphone)
+                ->color($ads === 0 ? 'gray' : 'warning')
+                ->url(ContactMessageResource::getUrl(parameters: ['activeTab' => 'annonces'])),
             Stat::make('Demandes prof', $requests)
                 ->description($requests === 0 ? 'Aucune demande en attente' : 'En attente de décision')
                 ->descriptionIcon($requests === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedShieldCheck)
                 ->color($requests === 0 ? 'gray' : 'warning')
                 ->url(TeacherVerificationRequestResource::getUrl()),
+            // Seulement quand un soutien Ko-fi attend d'être rattaché à un compte.
+            $unmatched > 0 ? Stat::make('Soutiens à rattacher', $unmatched)
+                ->description('Don Ko-fi sans compte retrouvé')
+                ->descriptionIcon(Heroicon::OutlinedHeart)
+                ->color('warning')
+                ->url(SupporterPaymentResource::getUrl(parameters: ['activeTab' => 'a-rattacher'])) : null,
             $this->monitorsStat(),
             $this->backupStat(),
-        ];
+        ]));
     }
 
     private function monitorsStat(): Stat

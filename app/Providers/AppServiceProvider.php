@@ -128,6 +128,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('contact-day:'.$request->ip()),
         ]);
 
+        // Annonce sponsorisée : lue à chaque page de meriz.fr, souvent depuis
+        // l'adresse partagée d'un lycée.
+        RateLimiter::for('sponsor', fn (Request $request) => Limit::perMinute(300)->by('sponsor:'.$request->ip()));
+
+        // Webhook Ko-fi : quelques paiements par minute au plus.
+        RateLimiter::for('kofi-webhook', fn (Request $request) => Limit::perMinute(30)->by('kofi:'.$request->ip()));
+
         // Compteur d'exercices : toute une classe partage souvent une adresse.
         RateLimiter::for('exercise-opened', fn (Request $request) => Limit::perHour(120)->by('exercise-opened:'.$request->ip()));
 

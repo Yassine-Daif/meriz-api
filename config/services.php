@@ -37,6 +37,12 @@ return [
         'slug' => env('STATUS_PAGE_SLUG', 'meriz'),
     ],
 
+    // Page Ko-fi de Meriz. token : le jeton de vérification affiché dans
+    // Ko-fi, Réglages > API > Webhooks. Vide : le webhook refuse tout.
+    'kofi' => [
+        'token' => env('KOFI_VERIFICATION_TOKEN'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

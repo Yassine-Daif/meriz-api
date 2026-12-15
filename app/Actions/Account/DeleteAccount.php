@@ -91,6 +91,8 @@ class DeleteAccount
                 'avatar_bg' => null,
                 'avatar_fg' => null,
                 'remember_token' => null,
+                'supporter_code' => null,
+                'hide_ads' => false,
                 'anonymized_at' => Carbon::now(),
             ])->save();
         });
