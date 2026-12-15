@@ -31,9 +31,9 @@ class CheckClientVersion
     /**
      * Toujours ouvertes : se connecter, se déconnecter, lire l'état, et ce
      * qui vient du site ou ne touche à aucun document (contact, compteur
-     * d'exercices). Le site n'envoie pas de version.
+     * d'exercices). Le site n'envoie pas de version, ni Ko-fi pour ses dons.
      */
-    private const EXEMPT = ['api/auth/*', 'api/status', 'api/health', 'api/contact', 'api/stats/*'];
+    private const EXEMPT = ['api/auth/*', 'api/status', 'api/health', 'api/contact', 'api/stats/*', 'api/kofi/*'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -49,6 +49,14 @@ class KofiWebhookTest extends TestCase
         $this->assertDatabaseCount('supporter_payments', 0);
     }
 
+    public function test_ko_fi_needs_no_client_version(): void
+    {
+        config(['clients.minimum_version' => '2.0.0', 'clients.legacy_until' => '2020-01-01']);
+
+        $this->send()->assertOk();
+        $this->assertDatabaseCount('supporter_payments', 1);
+    }
+
     public function test_a_payment_is_kept_once_and_matched_by_email(): void
     {
         $user = User::factory()->create(['email' => 'camille@exemple.fr']);
