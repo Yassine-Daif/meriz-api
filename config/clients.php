@@ -16,6 +16,11 @@
 | 2.0, au jour du déploiement plus 14 jours. Pendant la transition, il ne
 | peut déjà pas écraser un contenu qui porte des données 2.0.
 |
+| naming_version : première version qui connaît les règles de nommage des
+| conventions (format des clés, singulier, écriture des tables...). Un
+| client plus ancien ne peut pas écraser un contenu qui en porte : il les
+| effacerait en enregistrant.
+|
 */
 
 return [
@@ -23,5 +28,7 @@ return [
     'minimum_version' => env('MERIZ_MIN_CLIENT_VERSION') ?: null,
 
     'legacy_until' => env('MERIZ_LEGACY_CLIENTS_UNTIL') ?: null,
+
+    'naming_version' => env('MERIZ_NAMING_CLIENT_VERSION', '2.0.15') ?: null,
 
 ];

@@ -64,6 +64,48 @@ class ClientVersionTest extends TestCase
         $this->assertSame(self::V2, $document->fresh()->content);
     }
 
+    private const NAMED = '{"version":2,"mcd":{"properties":[],"entities":[],"associations":[],"conventions":{"sharedAttributeNames":true,"revision":2,"foreignKeyFormat":"entity_key"}}}';
+
+    private const FIRST_CONVENTIONS = '{"version":2,"mcd":{"properties":[],"entities":[],"associations":[],"conventions":{"sharedAttributeNames":true,"pluralTables":"en"}}}';
+
+    public function test_a_client_older_than_the_naming_rules_cannot_overwrite_them(): void
+    {
+        config(['clients.naming_version' => '2.0.15']);
+        $document = $this->document(self::NAMED);
+
+        $this->withHeader('X-Meriz-Version', '2.0.14')
+            ->patchJson("/api/documents/{$document->id}", ['content' => self::V2])
+            ->assertStatus(426)
+            ->assertJsonPath('minimum_version', '2.0.15');
+        $this->patchJson("/api/documents/{$document->id}", ['content' => self::V2])->assertStatus(426);
+        $this->assertSame(self::NAMED, $document->fresh()->content);
+
+        $this->withHeader('X-Meriz-Version', '2.0.15')
+            ->patchJson("/api/documents/{$document->id}", ['content' => self::NAMED])
+            ->assertOk();
+    }
+
+    public function test_the_conventions_history_is_protected_too(): void
+    {
+        config(['clients.naming_version' => '2.0.15']);
+        $logged = '{"version":2,"mcd":{"properties":[],"entities":[],"associations":[]},"conventionsLog":[{"id":"e1","at":"2026-12-16T10:00:00Z","by":{"id":1,"name":"Camille"},"changes":[{"rule":"tableCase","before":null,"after":"snake"}]}]}';
+        $document = $this->document($logged);
+
+        $this->withHeader('X-Meriz-Version', '2.0.14')
+            ->patchJson("/api/documents/{$document->id}", ['content' => self::V2])
+            ->assertStatus(426);
+    }
+
+    public function test_the_first_conventions_stay_open_to_older_clients(): void
+    {
+        config(['clients.naming_version' => '2.0.15']);
+        $document = $this->document(self::FIRST_CONVENTIONS);
+
+        $this->withHeader('X-Meriz-Version', '2.0.14')
+            ->patchJson("/api/documents/{$document->id}", ['content' => self::FIRST_CONVENTIONS])
+            ->assertOk();
+    }
+
     public function test_reading_is_never_refused(): void
     {
         config(['clients.minimum_version' => '9.0.0', 'clients.legacy_until' => '2020-01-01']);

@@ -19,6 +19,10 @@ use Symfony\Component\HttpFoundation\Response;
  * la transition (config clients.legacy_until), sauf sur un contenu qui porte
  * déjà ces données. Les lectures passent toujours : rien ne se perd à lire.
  *
+ * Même chose pour les règles de nommage des conventions : un client plus
+ * ancien que clients.naming_version ne peut pas écraser un contenu qui en
+ * porte.
+ *
  * Le refus est un 426 : l'application à jour garde la modification en file
  * et propose de recharger.
  */
@@ -43,6 +47,23 @@ class CheckClientVersion
 
         $version = $this->version($request);
 
+        $naming = config('clients.naming_version');
+        $tooOldForNaming = is_string($naming) && ($version === null || version_compare($version, $naming, '<'));
+
+        // Une seule lecture du contenu en place, et seulement si elle sert.
+        $stored = false;
+        $content = function () use (&$stored, $request): ?string {
+            if ($stored === false) {
+                $stored = $this->storedContent($request);
+            }
+
+            return $stored;
+        };
+
+        if ($tooOldForNaming && RichContent::hasNamingRules($content())) {
+            return $this->refuse($naming);
+        }
+
         if ($version !== null) {
             $minimum = config('clients.minimum_version');
 
@@ -51,7 +72,7 @@ class CheckClientVersion
                 : $next($request);
         }
 
-        if ($this->transitionIsOver() || $this->touchesRichContent($request)) {
+        if ($this->transitionIsOver() || RichContent::has($content())) {
             return $this->refuse();
         }
 
@@ -74,42 +95,41 @@ class CheckClientVersion
     }
 
     /**
-     * L'écriture remplace-t-elle un contenu qui porte des données 2.0 ?
-     * Lecture par identifiant brut, avant la liaison des modèles et la
-     * Policy. Sur le document d'autrui, un 426 dirait seulement qu'il porte
-     * des données 2.0, et son identifiant ne se devine pas.
+     * Le contenu que cette écriture remplacerait, ou null. Lecture par
+     * identifiant brut, avant la liaison des modèles et la Policy. Sur le
+     * document d'autrui, un 426 dirait seulement qu'il porte des données
+     * récentes, et son identifiant ne se devine pas.
      */
-    private function touchesRichContent(Request $request): bool
+    private function storedContent(Request $request): ?string
     {
         // Sans compte, l'authentification répond 401 : rien à protéger ici.
         $user = $request->user('sanctum');
 
         if ($user === null) {
-            return false;
+            return null;
         }
 
         if ($request->is('api/documents/*') && in_array($request->method(), ['PUT', 'PATCH'], true)) {
-            $id = $request->segment(3);
-
             return $request->segment(4) === null
-                && RichContent::has(Document::query()->whereKey($id)->value('content'));
+                ? Document::query()->whereKey($request->segment(3))->value('content')
+                : null;
         }
 
         if ($request->isMethod('PUT') && $request->is('api/assignments/*/submission')) {
-            return RichContent::has(Submission::query()
+            return Submission::query()
                 ->where('assignment_id', $request->segment(3))
                 ->where('user_id', $user->getAuthIdentifier())
-                ->value('content'));
+                ->value('content');
         }
 
-        return false;
+        return null;
     }
 
-    private function refuse(): Response
+    private function refuse(?string $minimum = null): Response
     {
         return response()->json([
             'message' => self::MESSAGE,
-            'minimum_version' => config('clients.minimum_version'),
+            'minimum_version' => $minimum ?? config('clients.minimum_version'),
         ], 426);
     }
 }
