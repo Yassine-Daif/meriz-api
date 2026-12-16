@@ -28,6 +28,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role->value,
             'interface_mode' => $this->interface_mode?->value,
+            'conventions_preset' => $this->conventions_preset,
             'usage_category' => $this->usage_category?->value,
             'teacher_verified_at' => $this->teacher_verified_at?->toIso8601String(),
             'teacher_verification_source' => $this->teacher_verification_source,

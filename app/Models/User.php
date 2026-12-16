@@ -25,7 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
  * is_academic et is_admin ne s'écrivent que par forceFill, dans les actions
  * et les commandes dédiées.
  */
-#[Fillable(['name', 'first_name', 'bio', 'bio_shared', 'contact', 'contact_shared', 'avatar_bg', 'avatar_fg', 'interface_mode', 'usage_category'])]
+#[Fillable(['name', 'first_name', 'bio', 'bio_shared', 'contact', 'contact_shared', 'avatar_bg', 'avatar_fg', 'interface_mode', 'usage_category', 'conventions_preset'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
@@ -71,6 +71,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'bio_shared' => 'boolean',
             'contact_shared' => 'boolean',
             'hide_ads' => 'boolean',
+            'conventions_preset' => 'array',
         ];
     }
 

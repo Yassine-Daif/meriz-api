@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
  * actions dédiées. Le corrigé, la base et le chemin de l'image sont cachés à
  * la sérialisation : seule AssignmentResource décide de ce qui sort.
  */
-#[Fillable(['title', 'instructions', 'type', 'due_at', 'base_content', 'solution_content', 'interface_settings'])]
+#[Fillable(['title', 'instructions', 'type', 'due_at', 'base_content', 'solution_content', 'interface_settings', 'conventions_settings'])]
 #[Hidden(['solution_content', 'base_content', 'image_path'])]
 class Assignment extends Model
 {
@@ -63,6 +63,7 @@ class Assignment extends Model
             'live_tracking_enabled_at' => 'datetime',
             'image_size' => 'integer',
             'interface_settings' => 'array',
+            'conventions_settings' => 'array',
             'exam_mode' => 'boolean',
             'exam_mode_started_at' => 'datetime',
             'exam_settings' => 'array',

@@ -56,7 +56,7 @@ class TeachingLibrary
                 $previousDirectory = $resource->exists ? 'teaching-library/'.$resource->id.'/'.$resource->version : null;
                 $directory = 'teaching-library/'.$resource->id.'/'.$version;
                 $payload = $source instanceof Assignment
-                    ? $source->only(['instructions', 'type', 'due_at', 'base_content', 'solution_content', 'interface_settings'])
+                    ? $source->only(['instructions', 'type', 'due_at', 'base_content', 'solution_content', 'interface_settings', 'conventions_settings'])
                     : ['blocks' => $source->blocks, 'media' => []];
                 if (isset($payload['type'])) {
                     $payload['type'] = $source->type->value;
@@ -126,9 +126,10 @@ class TeachingLibrary
                         // lorsque le contenu de cette version est déjà diffusé.
                         if ($updateExisting && $applySettings && $target instanceof Assignment) {
                             $settings = $resource->payload['interface_settings'] ?? null;
-                            $changed = $target->interface_settings !== $settings;
+                            $conventions = $resource->payload['conventions_settings'] ?? null;
+                            $changed = $target->interface_settings !== $settings || $target->conventions_settings !== $conventions;
                             if ($changed) {
-                                $target->fill(['interface_settings' => $settings])->save();
+                                $target->fill(['interface_settings' => $settings, 'conventions_settings' => $conventions])->save();
                             }
                         }
                         $result[] = ['classroom_id' => $id, 'id' => $target->id, 'updated' => $changed];
@@ -142,6 +143,7 @@ class TeachingLibrary
                         $fields['title'] = $resource->title;
                         if ($new || $applySettings) {
                             $fields['interface_settings'] = $payload['interface_settings'] ?? null;
+                            $fields['conventions_settings'] = $payload['conventions_settings'] ?? null;
                         }
                         if ($new) {
                             $fields['due_at'] = $dueAt;

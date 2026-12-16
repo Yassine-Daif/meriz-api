@@ -5,6 +5,7 @@ namespace App\Http\Requests\Profile;
 use App\Enums\InterfaceMode;
 use App\Enums\UsageCategory;
 use App\Rules\HexColor;
+use App\Support\ConventionsRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -48,6 +49,8 @@ class UpdateProfileRequest extends FormRequest
             'avatar_fg' => ['sometimes', 'nullable', new HexColor],
             'interface_mode' => ['sometimes', 'required', Rule::enum(InterfaceMode::class)],
             'usage_category' => ['sometimes', 'required', Rule::enum(UsageCategory::class)],
+            // « Mon réglage » des conventions. null : l'effacer.
+            ...ConventionsRules::for('conventions_preset'),
         ];
     }
 }

@@ -26,6 +26,7 @@ class AssignmentInterfaceTest extends TestCase
         $this->getJson('/api/assignments/'.$assignment->id.'/interface-settings')
             ->assertOk()->assertExactJson(['data' => [
                 'interface_settings' => $this->settings(),
+                'conventions_settings' => null,
                 'exam' => ['active' => false, 'settings' => ['learn' => false, 'copy' => false, 'export_image' => false, 'export_model' => false]],
             ]]);
         $this->patchJson('/api/assignments/'.$assignment->id, ['title' => 'Autre titre'])

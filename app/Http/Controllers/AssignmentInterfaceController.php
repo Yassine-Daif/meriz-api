@@ -15,6 +15,8 @@ class AssignmentInterfaceController extends Controller
 
         return response()->json(['data' => [
             'interface_settings' => $assignment->interface_settings,
+            // Conventions du devoir : appliquées à l'ouverture du travail.
+            'conventions_settings' => $assignment->conventions_settings,
             // L'éditeur relit ceci toutes les 10 secondes : un examen lancé ou
             // levé s'applique sans recharger la page.
             'exam' => [

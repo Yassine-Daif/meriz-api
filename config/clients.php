@@ -31,4 +31,10 @@ return [
 
     'naming_version' => env('MERIZ_NAMING_CLIENT_VERSION', '2.0.15') ?: null,
 
+    // Version minimale par fonction récente du contenu (RichContent::features).
+    'feature_versions' => [
+        'naming' => env('MERIZ_NAMING_CLIENT_VERSION', '2.0.15') ?: null,
+        'sql' => env('MERIZ_SQL_CLIENT_VERSION', '2.1.0') ?: null,
+    ],
+
 ];

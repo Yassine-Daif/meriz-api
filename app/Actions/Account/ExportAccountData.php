@@ -115,6 +115,7 @@ class ExportAccountData
             'email' => $user->email,
             'role' => $user->role->value,
             'interface_mode' => $user->interface_mode?->value,
+            'conventions_preset' => $user->conventions_preset,
             'usage_category' => $user->usage_category?->value,
             'teacher_verified_at' => $user->teacher_verified_at?->toIso8601String(),
             'teacher_verification_source' => $user->teacher_verification_source,
@@ -290,6 +291,7 @@ class ExportAccountData
                 'base_content' => $assignment->base_content,
                 'solution_content' => $assignment->solution_content,
                 'interface_settings' => $assignment->interface_settings,
+                'conventions_settings' => $assignment->conventions_settings,
                 'published_at' => $assignment->published_at?->toIso8601String(),
                 'solution_released_at' => $assignment->solution_released_at?->toIso8601String(),
                 'image' => $assignment->image_path === null ? null : [

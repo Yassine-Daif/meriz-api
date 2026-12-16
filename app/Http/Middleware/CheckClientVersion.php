@@ -19,9 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  * la transition (config clients.legacy_until), sauf sur un contenu qui porte
  * déjà ces données. Les lectures passent toujours : rien ne se perd à lire.
  *
- * Même chose pour les règles de nommage des conventions : un client plus
- * ancien que clients.naming_version ne peut pas écraser un contenu qui en
- * porte.
+ * Même chose pour les fonctions plus récentes (règles de nommage, SQLite,
+ * options du SQL) : un client plus ancien que la version de chacune
+ * (clients.feature_versions) ne peut pas écraser un contenu qui la porte.
  *
  * Le refus est un 426 : l'application à jour garde la modification en file
  * et propose de recharger.
@@ -47,9 +47,6 @@ class CheckClientVersion
 
         $version = $this->version($request);
 
-        $naming = config('clients.naming_version');
-        $tooOldForNaming = is_string($naming) && ($version === null || version_compare($version, $naming, '<'));
-
         // Une seule lecture du contenu en place, et seulement si elle sert.
         $stored = false;
         $content = function () use (&$stored, $request): ?string {
@@ -60,8 +57,9 @@ class CheckClientVersion
             return $stored;
         };
 
-        if ($tooOldForNaming && RichContent::hasNamingRules($content())) {
-            return $this->refuse($naming);
+        $needed = $this->neededVersion($version, $content);
+        if ($needed !== null) {
+            return $this->refuse($needed);
         }
 
         if ($version !== null) {
@@ -77,6 +75,31 @@ class CheckClientVersion
         }
 
         return $next($request);
+    }
+
+    /**
+     * La version exigée par une fonction récente du contenu en place, si
+     * ce client est plus ancien ; sinon null. Le contenu n'est lu que
+     * pour un client qui pourrait être trop ancien.
+     *
+     * @param  Closure(): ?string  $content
+     */
+    private function neededVersion(?string $version, Closure $content): ?string
+    {
+        $versions = array_filter((array) config('clients.feature_versions'), 'is_string');
+        $tooOld = array_filter($versions, fn (string $minimum) => $version === null || version_compare($version, $minimum, '<'));
+
+        if ($tooOld === []) {
+            return null;
+        }
+
+        foreach (RichContent::features($content()) as $feature) {
+            if (isset($tooOld[$feature])) {
+                return $tooOld[$feature];
+            }
+        }
+
+        return null;
     }
 
     /** La version annoncée, ou null pour un client d'avant la 2.0. */

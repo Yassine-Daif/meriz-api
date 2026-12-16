@@ -56,6 +56,7 @@ class AssignmentResource extends JsonResource
             'exam_mode_started_at' => $this->exam_mode_started_at?->toIso8601String(),
             'exam_settings' => $this->when($this->detailed, fn () => $this->examSettings()),
             'interface_settings' => $this->when($this->detailed, fn () => $this->interface_settings),
+            'conventions_settings' => $this->when($this->detailed, fn () => $this->conventions_settings),
             'instructions' => $this->when($this->detailed, fn () => $this->instructions),
             'base_content' => $this->when($this->detailed, fn () => $this->base_content),
             'solution_content' => $this->when(

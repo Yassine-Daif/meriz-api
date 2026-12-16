@@ -5,6 +5,7 @@ namespace App\Http\Requests\Assignments;
 use App\Enums\AssignmentType;
 use App\Models\Assignment;
 use App\Rules\MaxBytes;
+use App\Support\ConventionsRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -42,6 +43,9 @@ class StoreAssignmentRequest extends FormRequest
     {
         if (isset($validated['due_at'])) {
             $validated['due_at'] = Carbon::parse($validated['due_at'])->utc();
+        }
+        if (isset($validated['conventions_settings'])) {
+            $validated['conventions_settings']['imposed'] = (bool) $validated['conventions_settings']['imposed'];
         }
         if (isset($validated['interface_settings'])) {
             foreach (['export_image', 'export_model'] as $field) {
@@ -84,6 +88,11 @@ class StoreAssignmentRequest extends FormRequest
             'interface_settings.views.*' => ['required', 'string', 'distinct', Rule::in(['dictionnaire', 'mcd', 'mld', 'mpd', 'sql', 'code'])],
             'interface_settings.export_image' => ['required_with:interface_settings', 'boolean'],
             'interface_settings.export_model' => ['required_with:interface_settings', 'boolean'],
+            // Conventions du devoir : le réglage et s'il est imposé aux élèves.
+            'conventions_settings' => ['nullable', 'array:conventions,imposed'],
+            ...ConventionsRules::for('conventions_settings.conventions', true),
+            'conventions_settings.conventions' => ['required_with:conventions_settings', 'array:'.implode(',', ConventionsRules::KEYS)],
+            'conventions_settings.imposed' => ['required_with:conventions_settings', 'boolean'],
         ];
     }
 }
